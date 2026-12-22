@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TESAN Catering CRM & Saha Satış Takip Uygulaması</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.2s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body > *:not(#printStage) {
+        display: none !important;
+      }
+      #printStage {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #printStage article,
+      #printStage > div {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        page-break-inside: auto;
+        break-inside: auto;
+      }
+      #printStage article + article {
+        page-break-before: always;
+        break-before: page;
+        margin-top: 0 !important;
+      }
+      #printStage table,
+      #printStage tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col pb-24 sm:pb-8">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#0F294A] text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Brand & Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow shrink-0">
+          T
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">
+            TESAN Catering CRM & Saha Takip
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">
+            TESAN Fırın Makineleri Dış Tic. A.Ş. • Tuncer Önder (Satış Müdürü)
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Primary Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button
+          id="cloudSyncStatusBtn"
+          type="button"
+          title="Canlı Bulut Senkronizasyon Ayarları"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm border border-white/15 transition cursor-pointer"
+        >
+          <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="cloudStatusLabel">Bağlanıyor...</span>
+        </button>
+
+        <button
+          id="openAddModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-semibold text-xs sm:text-sm shadow transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Yeni Firma</span>
+        </button>
+
+        <button
+          id="exportCsvBtn"
+          type="button"
+          title="Excel (CSV) Olarak İndir"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs sm:text-sm shadow transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span class="hidden sm:inline">Excel İndir</span>
+        </button>
+
+        <button
+          id="exportJsonBtn"
+          type="button"
+          title="Yedek (JSON) İndir"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs sm:text-sm transition cursor-pointer"
+        >
+          <span class="hidden sm:inline">JSON</span>
+          <span class="sm:hidden">Yedek</span>
+        </button>
+
+        <button
+          id="resetDataBtn"
+          type="button"
+          title="Varsayılan 100 Firmaya Sıfırla"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white font-medium text-xs sm:text-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span class="hidden md:inline">Sıfırla</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- KPI Summary Bar (All Statuses Visible & Clickable) -->
+    <section aria-label="Özet İstatistikler" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
+      <div data-quick-status="ALL" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">Toplam Firma</div>
+        <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-[#0F294A] dark:text-white mt-0.5">100</div>
+      </div>
+      <div data-quick-status="Aranacak" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-slate-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 truncate">Aranacak</div>
+        <div id="statPending" class="text-xl sm:text-2xl font-extrabold text-slate-700 dark:text-slate-200 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Ulaşılamıyor" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-orange-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-orange-600 dark:text-orange-400 truncate">Ulaşılamıyor</div>
+        <div id="statUnreachable" class="text-xl sm:text-2xl font-extrabold text-orange-600 dark:text-orange-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Randevu Alınacak" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-purple-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-purple-600 dark:text-purple-400 truncate">Randevu Alınacak</div>
+        <div id="statAppointment" class="text-xl sm:text-2xl font-extrabold text-purple-600 dark:text-purple-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Ziyaret Edilecek" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-cyan-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-cyan-600 dark:text-cyan-400 truncate">Ziyaret Edilecek</div>
+        <div id="statToVisit" class="text-xl sm:text-2xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Ziyaret Edildi" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-indigo-600 dark:text-indigo-400 truncate">Ziyaret Edildi</div>
+        <div id="statVisited" class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Görüşüldü" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-amber-600 dark:text-amber-400 truncate">Görüşüldü</div>
+        <div id="statInProgress" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Teklif Verildi" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 truncate">Teklif Verildi</div>
+        <div id="statOffer" class="text-xl sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Sıcak Takip" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-emerald-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate">Sıcak Takip</div>
+        <div id="statHot" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0</div>
+      </div>
+      <div data-quick-status="Olumsuz / Beklemede" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-rose-400 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-medium text-rose-600 dark:text-rose-400 truncate">Olumsuz / Beklemede</div>
+        <div id="statNegative" class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</div>
+      </div>
+    </section>
+
+    <!-- Search, Status Filter & View Switcher -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+      <div class="flex flex-col md:flex-row gap-2.5 sm:gap-3">
+        <!-- Search Box -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Firma adı, ilçe, yetkili, telefon, ziyaret raporu veya notlarda ara..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+          />
+        </div>
+
+        <!-- Status Filter -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="statusFilter"
+            aria-label="Görüşme Durumuna Göre Filtrele"
+            class="flex-1 min-w-[175px] md:w-56 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+          >
+            <option value="ALL">Tüm Durumlar</option>
+            <option value="Aranacak">Aranacak</option>
+            <option value="Ulaşılamıyor">Ulaşılamıyor</option>
+            <option value="Randevu Alınacak">Randevu Alınacak</option>
+            <option value="Ziyaret Edilecek">Ziyaret Edilecek</option>
+            <option value="Ziyaret Edildi">Ziyaret Edildi</option>
+            <option value="Görüşüldü">Görüşüldü</option>
+            <option value="Teklif Verildi">Teklif Verildi</option>
+            <option value="Sıcak Takip">Sıcak Takip</option>
+            <option value="Olumsuz / Beklemede">Olumsuz / Beklemede</option>
+          </select>
+
+          <!-- View Switcher -->
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 shrink-0">
+            <button
+              id="viewCardsBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-[#0F294A] dark:text-white shadow-sm transition cursor-pointer"
+            >
+              Kartlar
+            </button>
+            <button
+              id="viewTableBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+            >
+              Tablo
+            </button>
+            <button
+              id="viewReportBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+            >
+              Firma Raporu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- District Filter Pills -->
+      <div id="districtFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+      <!-- Result Count Line -->
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+        <span id="resultSummary">Gösterilen: <strong class="text-slate-800 dark:text-slate-200">100</strong> / 100 firma</span>
+        <span id="syncFooterNote" class="hidden sm:inline">Değişiklikler otomatik olarak buluta kaydedilir</span>
+      </div>
+    </section>
+
+    <!-- Companies Grid View -->
+    <section id="companiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></section>
+
+    <!-- Companies Table View -->
+    <section id="companiesTableWrapper" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-[#0F294A] text-white text-xs uppercase tracking-wider">
+              <th class="py-3 px-3.5 font-semibold">#</th>
+              <th class="py-3 px-3.5 font-semibold">İlçe</th>
+              <th class="py-3 px-3.5 font-semibold">Firma Adı</th>
+              <th class="py-3 px-3.5 font-semibold">Yetkili</th>
+              <th class="py-3 px-3.5 font-semibold">İletişim</th>
+              <th class="py-3 px-3.5 font-semibold">Durum</th>
+              <th class="py-3 px-3.5 font-semibold">Kapasite / Notlar</th>
+              <th class="py-3 px-3.5 font-semibold text-right">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="companiesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Split Detailed Research Report View -->
+    <section id="splitReportView" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-[#0F294A] text-white flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider">Firma Seçimi</span>
+          <span id="splitListCount" class="text-[11px] text-amber-300 font-semibold">100 Firma</span>
+        </div>
+        <div id="splitCompanyList" class="max-h-[72vh] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+      </div>
+      <div id="splitReportPane" class="lg:col-span-8"></div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+      <div class="text-base font-bold text-slate-700 dark:text-slate-200">Aramanızla eşleşen firma bulunamadı</div>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Farklı bir anahtar kelime deneyebilir veya filtreleri temizleyebilirsiniz.</p>
+      <button id="clearFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-[#0F294A] text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition cursor-pointer">
+        Filtreleri Temizle
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Company Detail, Research Report, Visit Reports & Edit Modal -->
+  <div id="companyModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalBackdrop" class="fixed inset-0 bg-slate-950/65 backdrop-blur-[2px]"></div>
+
+    <div class="relative z-10 w-full max-w-full sm:max-w-4xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] sm:max-h-[94vh] flex flex-col animate-fade-up">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-[#0F294A] text-white rounded-t-3xl sm:rounded-t-2xl flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="modalBadgeId" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">#1</span>
+            <span id="modalBadgeDistrict" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-white/15 text-white">İlçe</span>
+            <span id="modalBadgeStatus" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Durum</span>
+          </div>
+          <h2 id="modalTitle" class="text-base sm:text-lg font-bold mt-1.5 leading-snug break-words">Firma Detayı & Araştırma Raporu</h2>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Kapat" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Mode Tabs -->
+      <div id="modalTabBar" class="px-4 sm:px-5 pt-2.5 bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button
+            id="tabReportViewBtn"
+            type="button"
+            class="px-3 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-[#0F294A] text-[#0F294A] dark:border-amber-400 dark:text-amber-300 bg-white dark:bg-slate-800 cursor-pointer"
+          >
+            Detaylı Araştırma Raporu
+          </button>
+          <button
+            id="tabVisitReportsBtn"
+            type="button"
+            class="px-3 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <span>Ziyaret & Toplantı Raporları</span>
+            <span id="visitReportsBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0</span>
+          </button>
+          <button
+            id="tabEditFormBtn"
+            type="button"
+            class="px-3 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+          >
+            Bilgileri & Notları Düzenle
+          </button>
+        </div>
+
+        <button
+          id="printReportBtn"
+          type="button"
+          class="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+          </svg>
+          <span>Yazdır / PDF</span>
+        </button>
+      </div>
+
+      <!-- Quick Call / WhatsApp / Map Action Bar -->
+      <div id="modalQuickActions" class="px-4 sm:px-5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 shrink-0">
+        <a id="quickCallLink" href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+          </svg>
+          <span>Hemen Ara</span>
+        </a>
+        <a id="quickWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold shadow-sm transition">
+          <span>WhatsApp Mesaj</span>
+        </a>
+        <a id="quickMapLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">
+          <span>Haritada Aç</span>
+        </a>
+        <a id="quickWebLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold shadow-sm transition">
+          <span>Web Sitesi</span>
+        </a>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="overflow-y-auto flex-1">
+        <!-- Tab 1: Full Structured Research Report -->
+        <div id="modalReportBody" class="p-4 sm:p-6 pb-28 sm:pb-6"></div>
+
+        <!-- Tab 2: Visit & Meeting Reports Archive + New Report Entry -->
+        <div id="modalVisitReportsBody" class="hidden p-4 sm:p-6 pb-28 sm:pb-6 space-y-5"></div>
+
+        <!-- Tab 3: Edit Form -->
+        <form id="companyForm" class="hidden p-4 sm:p-5 pb-28 sm:pb-5 space-y-4">
+          <input type="hidden" id="fieldId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="fieldName" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Firma Adı *</label>
+              <input id="fieldName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label for="fieldDistrict" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">İlçe *</label>
+              <input id="fieldDistrict" list="districtDatalist" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label for="fieldStatus" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Görüşme Durumu</label>
+              <select id="fieldStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="Aranacak">Aranacak</option>
+                <option value="Ulaşılamıyor">Ulaşılamıyor</option>
+                <option value="Randevu Alınacak">Randevu Alınacak</option>
+                <option value="Ziyaret Edilecek">Ziyaret Edilecek</option>
+                <option value="Ziyaret Edildi">Ziyaret Edildi</option>
+                <option value="Görüşüldü">Görüşüldü</option>
+                <option value="Teklif Verildi">Teklif Verildi</option>
+                <option value="Sıcak Takip">Sıcak Takip</option>
+                <option value="Olumsuz / Beklemede">Olumsuz / Beklemede</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fieldPhone" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">İletişim Numaraları</label>
+              <input id="fieldPhone" type="text" placeholder="Örn: 0216 000 00 00 / 0532 000 00 00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label for="fieldContact" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Yetkili Adı / Ünvanı</label>
+              <input id="fieldContact" type="text" placeholder="Örn: Şeref Aykaç (Firma Sahibi)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label for="fieldEmail" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">E-posta Adresi</label>
+              <input id="fieldEmail" type="text" placeholder="info@firma.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label for="fieldWebsite" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Web Sitesi</label>
+              <input id="fieldWebsite" type="text" placeholder="https://www.firma.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="fieldAddress" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Açık Adresi</label>
+              <input id="fieldAddress" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="fieldCapacity" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Firmanın Kapasitesi / Ürün Grupları</label>
+              <input id="fieldCapacity" type="text" placeholder="Örn: Günlük 2.500 kişilik kurumsal tabldot ve yerinde üretim" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="fieldAbout" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Firma Hakkında Detaylı Araştırma Özeti</label>
+              <textarea id="fieldAbout" rows="2" placeholder="Kuruluş yılı, uzmanlık alanı, hizmet verdiği sektörler..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="fieldTesanMachines" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">TESAN'ın Sunabileceği Makineler & Satış Stratejisi</label>
+              <textarea id="fieldTesanMachines" rows="2" placeholder="Örn: t-tech 856T sebze doğrama, PS60 patates soyma, ANKO SD-97W..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="fieldNotes" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Saha Görüşme Notları & Takip Kaydı</label>
+              <textarea id="fieldNotes" rows="3" placeholder="Görüşme tarihi, ilgilendikleri makineler, fiyat geri bildirimi ve bir sonraki aksiyon..." class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/70 dark:bg-slate-800 border border-amber-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Modal Footer Actions -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <button id="deleteCompanyBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Firmayı Sil
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="cancelModalBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                Vazgeç
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F294A] hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+                Değişiklikleri Kaydet
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 sm:bottom-5 right-4 sm:right-5 z-[60] hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Kaydedildi</span>
+  </div>
+
+  <!-- Dedicated Clean Print Container -->
+  <div id="printStage" class="hidden"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+    <div id="confirmBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"></div>
+    <div class="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-[#0F294A] dark:text-white">Onay Gerekiyor</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          Vazgeç
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
+          Onayla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Setup Modal -->
+  <div id="cloudConfigModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4">
+    <div id="cloudConfigBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px]"></div>
+    <div class="relative z-10 w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl p-5 pb-24 sm:pb-5 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0F294A] dark:text-white">Canlı Cihazlar Arası Senkronizasyon</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bilgisayar, tablet ve telefonunuzun aynı veriyi anlık görmesi için bulut bağlantısı.</p>
+        </div>
+        <button id="closeCloudModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+        <div class="font-bold text-[#0F294A] dark:text-amber-300" id="cloudModalModeTitle">Durum Kontrol Ediliyor...</div>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed" id="cloudModalModeDesc"></p>
+      </div>
+
+      <div id="externalCloudSetupSection" class="space-y-3">
+        <div>
+          <label for="cloudSyncCodeInput" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+            Ortak Ekip / Senkronizasyon Kodu (Tüm Cihazlarda Aynı Yazın)
+          </label>
+          <input
+            id="cloudSyncCodeInput"
+            type="text"
+            placeholder="Örn: tesan-catering-2026"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+        <div>
+          <label for="cloudConfigJsonInput" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+            Firebase Proje Bağlantı Bilgisi (JSON)
+          </label>
+          <textarea
+            id="cloudConfigJsonInput"
+            rows="4"
+            placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+          ></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            id="importJsonBackupBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            JSON Dosyası Yükle
+          </button>
+          <input id="importJsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <button
+            id="saveCloudConfigBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-[#0F294A] hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+          >
+            Buluta Bağlan ve Eşitle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="districtDatalist">
+    <option value="Ümraniye"></option>
+    <option value="Sancaktepe"></option>
+    <option value="Tuzla"></option>
+    <option value="Kartal"></option>
+    <option value="Çekmeköy"></option>
+    <option value="Ataşehir"></option>
+    <option value="Pendik"></option>
+    <option value="Sultanbeyli"></option>
+    <option value="Maltepe"></option>
+    <option value="Kadıköy"></option>
+    <option value="Beykoz"></option>
+    <option value="Üsküdar"></option>
+    <option value="Şile"></option>
+  </datalist>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "tesan_catering_crm_v3_100";
+      const LEGACY_STORAGE_KEY = "tesan_catering_crm_v2";
+      const EXT_CFG_KEY = "tesan_catering_ext_cloud_cfg_v1";
+
+      // Varsayılan Gömülü Canlı Bulut Bağlantısı (tesan-crm)
+      const DEFAULT_TEAM_SYNC_CODE = "tesan-catering-2026";
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBg0a6mpabqIQgNOjqANw7IS6HMONcVswI",
+        authDomain: "tesan-crm.firebaseapp.com",
+        projectId: "tesan-crm",
+        storageBucket: "tesan-crm.firebasestorage.app",
+        messagingSenderId: "125866378934",
+        appId: "1:125866378934:web:98a489578d73bf80e24817",
+        measurementId: "G-9PS41K2ZF4"
+      };
+
+      let memoryStorageFallback = null;
+      let cloudDb = null;
+      let cloudDocRef = null;
+      let cloudMode = "local"; // "local" | "cloud-external" | "cloud-builtin"
+      let unsubscribeCloud = null;
+      let isApplyingRemote = false;
+      let cloudSaveTimer = null;
+      let restCloudConfig = null;
+      let restPollInterval = null;
+
+      function safeGetLocal(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetLocal(key, val) {
+        try {
+          if (window.localStorage) window.localStorage.setItem(key, val);
+        } catch (e) {
+          // ignore storage quota or iframe restrictions
+        }
+      }
+
+      const ARANAS_DEFAULT_VISIT_REPORTS = [
+        {
+          id: "vr-aranas-20261203",
+          visitDate: "03.12.2026",
+          contactPerson: "Şeref Aykaç",
+          tesanParticipant: "Tuncer Önder (Satış Müdürü)",
+          requestedProduct: "T-Tech 856T Çok Amaçlı Sebze Doğrama",
+          existingEquipment: "Robot Coupe (2024 Alımı)",
+          summary: "• 2023 Deneme Süreci: Aranaş Catering yetkilisi Şeref Aykaç, 2023 yılında firmamızı ziyaret ederek sebze doğrama makinemiz ile ürün denemeleri gerçekleştirmiştir.\n• 2024 Rakip Tercihi Nedeni: Müşteri, 2024 yılındaki makine yatırımında piyasadan firmamız hakkında edindiği olumsuz duyumlar (satış sonrası hizmetlerde aksaklık yaşandığı yönündeki istihbarat) sebebiyle alımdan vazgeçmiş ve rakip marka (Robot Coupe) tercih etmiştir.\n• Güncel İhtiyaç ve Güven Beklentisi: İşletmenin halihazırda yeni bir çok amaçlı sebze doğrama makinesine (T-Tech 856T odaklı) ihtiyacı bulunmaktadır. Geçmişteki çekincelerin giderilmesi amacıyla güncel saha referans listemiz talep edilmiştir.",
+          technicalArguments: "• Kapasite ve Operasyonel Süreklilik: T-Tech 856T modelinin 1,84 kW (220 V, 50/60 Hz, 1Ph) motor gücüyle catering mutfaklarının yoğun sabah ve öğle hazırlık saatlerinde besleme hızını koruduğu ve standart mutfak altyapısına kolayca entegre olduğu aktarılmıştır.\n• Bıçak Dayanımı ve Sarf Maliyeti Avantajı: Dilimleme, jülyen, rendeleme ve parmak doğrama disk/bıçak seçenekleriyle stabil kesim formunu koruduğu; ithal markalardaki yüksek disk/bıçak maliyetleri ve tedarik bekleme sürelerine kıyasla yedek kesici elemanlara hızlı erişim sunduğu vurgulanmıştır.\n• Satış Sonrası Hizmet ve Stok Güvencesi: Çekmeköy merkezli teknik kadro, hazır yedek parça/bıçak stoğu ve 2023-2026 döneminde ikinci makine veya ek ünite alımı yapan kurumsal referanslarımız üzerinden servis sürekliliği somut verilerle açıklanmıştır.",
+          strategyEvaluation: "Müşterinin ana bariyeri fiyat veya makine performansı değil, satış sonrası hizmet güvenidir. Paylaşılan 2023-2026 referans listesi ve özellikle tekrar alım yapan yemek fabrikaları üzerinden bu algının kırılması, ardından kendi mutfak ürünleriyle yapılacak canlı demo ile sipariş sürecine geçilmesi hedeflenmektedir.",
+          actions: "1. 2023-2026 Sebze Hazırlık Grubu kurumsal referans dosyasının hazırlanması — Tuncer Önder — Tamamlandı (03.12.2026)\n2. Referans listesi ile T-Tech 856T - Robot Coupe teknik karşılaştırma metninin e-posta ve WhatsApp üzerinden gönderilmesi — Tuncer Önder — Tamamlandı (03.12.2026)\n3. Referans incelemesi sonrası geri bildirim alınması, kendi ürünleriyle canlı demo ve fiyat teklifi sunumu — Tuncer Önder — Takip (1 Hafta İçinde)"
+        }
+      ];
+
+      const INITIAL_COMPANIES = [
+        // 1-7 Ümraniye
+        { id: 1, district: "Ümraniye", name: "Lina Yemek", address: "Şerifali, Türker Cd. NO:6, 34775 Ümraniye/İstanbul", phone: "(0216) 314 81 32", contact: "Belirtilmemiş", email: "", website: "https://linayemek.com", capacity: "Kurumsal toplu ve taşıma yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 2, district: "Ümraniye", name: "CANI GÖNÜL YEMEK", address: "Cemil Meriç, 29 Ekim Cd. No:28, 34771 Ümraniye/İstanbul", phone: "0505 070 30 31", contact: "Belirtilmemiş", email: "", website: "", capacity: "24 saat operasyonel toplu yemek hizmeti (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 3, district: "Ümraniye", name: "Yemek Sofrası Toplu Yemek ve Catering Hizmetleri", address: "Yamanevler Mh, Küçüksu Cd, Şimşek Sokağı No:14/A, 34768 Ümraniye/İstanbul", phone: "(0216) 443 80 00", contact: "Belirtilmemiş", email: "", website: "https://yemeksofrasi.com.tr", capacity: "Kurumsal toplu yemek ve etkinlik catering (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 4, district: "Ümraniye", name: "Nefa Yemek", address: "Yukarı Dudullu, Eser Sk. No:22 A No:1, 34764 Ümraniye/İstanbul", phone: "0532 399 12 06", contact: "Belirtilmemiş", email: "", website: "https://nefayemek.com.tr", capacity: "Dudullu sanayi çevresi kurumsal yemek servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 5, district: "Ümraniye", name: "Mengen Lezzeti", address: "Tepeüstü, Kafiye Sk. No:5/A-B, 34771 Ümraniye/İstanbul", phone: "0535 650 30 81", contact: "Belirtilmemiş", email: "", website: "https://mengenlezzeti.com", capacity: "Tabldot ve kurumsal toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 6, district: "Ümraniye", name: "DÖNMEZLER YEMEK", address: "Esenkent, Methiye Sk. No:7/9, 34775 Ümraniye/İstanbul", phone: "(0216) 415 75 13", contact: "Belirtilmemiş", email: "", website: "https://donmezler.com.tr", capacity: "Toplu yemek ve tabldot üretim tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 7, district: "Ümraniye", name: "MK Mutfak - Toplu Yemek Hizmetleri", address: "Tanmar Plaza, Şerifali, Kutup Sk. No:13, 34775 Ümraniye/İstanbul", phone: "0850 259 2593", contact: "Belirtilmemiş", email: "", website: "https://mkmutfak.com", capacity: "Şerifali bölgesi kurumsal toplu yemek hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 8-14 Sancaktepe
+        { id: 8, district: "Sancaktepe", name: "Lezzet Catering", address: "Emek, Pınar Cd. No:4, 34785 Sancaktepe/İstanbul", phone: "0533 211 63 66", contact: "Belirtilmemiş", email: "", website: "https://lezzetcatering.com", capacity: "Toplu yemek ve kurumsal catering (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 9, district: "Sancaktepe", name: "Güven Tat Catering Gıda Yemek Üretim Şirketi", address: "Eyüp Sultan, Yadigar Sokağı Otomer Galericiler Sitesi No:40/B Blok, 34000 Sancaktepe/İstanbul", phone: "(0216) 498 83 85", contact: "Belirtilmemiş", email: "", website: "https://guventatcatering.com", capacity: "24 saat açık merkezi yemek üretim tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 10, district: "Sancaktepe", name: "Auravista Catering Ve Organizasyon", address: "Sarıgazi, Poyraz Sk. No:4 D:6A, 34650 Sancaktepe/İstanbul", phone: "0505 550 04 06", contact: "Belirtilmemiş", email: "", website: "https://auravista.com.tr", capacity: "Catering ve davet/organizasyon yemekleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 11, district: "Sancaktepe", name: "AŞ İSTANBUL CATERİNG", address: "Yenidoğan, Ufuk Cd. No:125/A, 34791 Sancaktepe/İstanbul", phone: "0542 782 05 34", contact: "Belirtilmemiş", email: "", website: "https://asistanbulcatering.com", capacity: "24 saat operasyonel kurumsal yemek ve catering (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 12, district: "Sancaktepe", name: "Yöresel Tat Catering", address: "Abdurrahmangazi, Yalvaç Sk No:21/A, 34887 Sancaktepe/İstanbul", phone: "0552 028 24 01", contact: "Belirtilmemiş", email: "", website: "https://yoreseltatcatering.com", capacity: "Sabah erken vardiyalı kurumsal toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 13, district: "Sancaktepe", name: "Yalçınlar Yemek", address: "Samandıra Mah Bilal Habeşi Cad, Osmangazi, Yalçınlar Sk. No:3, 34887 Sancaktepe/İstanbul", phone: "(0216) 311 15 64", contact: "Belirtilmemiş", email: "", website: "", capacity: "Samandıra bölgesi toplu yemek ve tabldot (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 14, district: "Sancaktepe", name: "APlus Hastane Otelcilik Hizmetleri A.Ş.", address: "Eyüp Sultan Mah. İbni Sina Cad. No: 13, 34885 Sancaktepe/İstanbul", phone: "(0216) 643 93 33", contact: "Ercan Tunçer (GM) / Erkut Ufuk (Satın Alma) / Serkan Vural (Yİ Dir.)", email: "info@aplus.web.tr", website: "https://www.aplus.web.tr", capacity: "7 ana ve 20 uydu mutfaktan oluşan büyük ölçekli yemek üretim altyapısı", status: "Görüşüldü", notes: "Acıbadem Sağlık Grubu bünyesinde entegre tesis yönetimi. Endüstriyel fırınlar, otomatik hamur işleme ve soğutma çözümleri sunulabilir.", about: "2006 yılında Acıbadem Sağlık Grubu bünyesinde kurulan tesis yönetim ve catering şirketidir. Sağlık, eğitim, savunma sanayi ve kurumsal firmalara 7 ana ve 20 uydu mutfakla hizmet verir.", tesanMachines: "Endüstriyel fırın ve pişirme ekipmanları, otomatik hamur işleme makineleri, şok soğutucu ve paketleme sistemleri." },
+
+        // 15-21 Tuzla
+        { id: 15, district: "Tuzla", name: "Davet Sofrası & Özalp Catering", address: "Mescit, Demokrasi Cd. No:55, 34956 Tuzla/İstanbul", phone: "0533 394 34 08", contact: "Belirtilmemiş", email: "", website: "https://ozalpyemek.com", capacity: "Tuzla/Pendik/Gebze hattı toplu yemek ve organizasyon (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 16, district: "Tuzla", name: "Oliven Catering", address: "Tepeören Eski Ankara Asfaltı, 8. Cd. No:6, 34959 Organize Sanayi Bölgesi/Tuzla/İstanbul", phone: "(0216) 593 27 97", contact: "Belirtilmemiş", email: "", website: "https://oliven.com.tr", capacity: "Tuzla OSB içi 24 saat yüksek hacimli fabrika/vardiya yemeği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "OSB bölgesinde yoğun fabrika ve vardiya yemeği üretimi. Yüksek kapasiteli t-tech sebze doğrama ve yıkama hatları için öncelikli.", about: "", tesanMachines: "t-tech YK01 ozonlu sebze yıkama, PS60 patates soyma ve 856T/956C yüksek kapasiteli sebze doğrama hatları." },
+        { id: 17, district: "Tuzla", name: "Kefeli Catering", address: "Orhanlı, Çayırlar Cd. No:7, 34956 Tuzla/İstanbul", phone: "(0216) 394 44 01", contact: "Belirtilmemiş", email: "", website: "https://kefelicatering.com", capacity: "Orhanlı sanayi bölgesi kurumsal toplu yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 18, district: "Tuzla", name: "3 Chef Catering & Restoran", address: "Aydınlı, Melek Aras Blv. No:49/6, 34000 Kimyacılar OSB/Tuzla/İstanbul", phone: "0501 051 65 65", contact: "Belirtilmemiş", email: "", website: "", capacity: "Kimyacılar OSB kurumsal yemek ve restoran hizmeti (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 19, district: "Tuzla", name: "İkram TM Yemek Hizmetleri", address: "Mimar Sinan, 34950 Tuzla/İstanbul", phone: "0532 392 71 44", contact: "Belirtilmemiş", email: "", website: "", capacity: "Tuzla sanayi bölgesi erken vardiya toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 20, district: "Tuzla", name: "Hazır Tabldot Yemek Hizmetleri", address: "Aydıntepe Geçit Sokak, 100. Yıl Cd. No:18, 34947 Tuzla/İstanbul", phone: "0532 564 42 14", contact: "Belirtilmemiş", email: "", website: "", capacity: "Tabldot ve taşıma yemek hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 21, district: "Tuzla", name: "ETKİN KURUMSAL TABLDOT YEMEK HİZMETLERİ", address: "Cami, Kavala Sk. No:5 Kat:1/A, 34000 Tuzla/İstanbul", phone: "0532 564 42 14", contact: "Belirtilmemiş", email: "", website: "", capacity: "Kurumsal tabldot ve personel yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 22-25 Kartal
+        { id: 22, district: "Kartal", name: "BAŞARAN LEZZET YEMEK CATERİNG", address: "Yunus, Karaca Sk. No:52, 34873 Kartal/İstanbul", phone: "(0216) 305 55 36", contact: "Belirtilmemiş", email: "", website: "", capacity: "Kartal/Yunus bölgesi toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 23, district: "Kartal", name: "Gizem Catering", address: "Yunus, Derecik Sk., 34873 Kartal/İstanbul", phone: "0530 166 99 24", contact: "Belirtilmemiş", email: "", website: "", capacity: "Günlük kurumsal toplu yemek hizmeti (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 24, district: "Kartal", name: "Pelin Yemek Servisleri", address: "Çavuşoğlu, Sanayi Cd. No:132 D:29C, 34873 Kartal/İstanbul", phone: "(0216) 306 54 80", contact: "Belirtilmemiş", email: "", website: "https://pelinyemek.com", capacity: "Sanayi bölgesi toplu yemek ve servis hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 25, district: "Kartal", name: "Okyanus Yemek Catering Hizmetleri", address: "Yunus, Karaca Sk. No:52/A, 34873 Kartal/İstanbul", phone: "0542 282 18 13", contact: "Belirtilmemiş", email: "", website: "https://okyanuscatering.com", capacity: "Kurumsal toplu yemek ve catering (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 26-30 Çekmeköy (Detaylı Araştırma Raporlu Firmalar)
+        {
+          id: 26,
+          district: "Çekmeköy",
+          name: "Aranaş Catering",
+          address: "Merkez Mahallesi, Üsküdar Caddesi No: 52/A-52/B, 34782 Çekmeköy / İstanbul",
+          phone: "(0216) 641 01 30 / 0532 322 84 71",
+          contact: "Şeref Aykaç (Firma Sahibi)",
+          email: "Açık kaynakta yok (Web formu aktif)",
+          website: "https://www.aranas.com.tr",
+          capacity: "Çekmeköy merkezli kurumsal toplu ve taşıma yemek üretimi (Mevcut: Robot Coupe 2024)",
+          status: "Ziyaret Edildi",
+          notes: "03.12.2026 Ziyaret Edildi (Şeref Aykaç): 2023 deneme sonrası 2024'te servis duyumları nedeniyle Robot Coupe almışlar. Şu an yeni T-Tech 856T sebze doğrama ihtiyacı var. 2023-2026 referans dosyası ve teknik karşılaştırma WP/e-posta ile gönderildi. 1 hafta içinde referans dönüşü alınıp kendi ürünleriyle canlı demo yapılacak.",
+          about: "'Kaliteli Yemek, Temiz Mutfak' mottosuyla Çekmeköy merkezli faaliyet gösteren köklü toplu yemek ve catering firmasıdır. İlçe merkezindeki mutfağıyla çevredeki işletmelere, ofislere ve özel organizasyonlara günlük sıcak tabldot yemek tedariği sağlamaktadır.",
+          tesanMachines: "t-tech 856T Çok Amaçlı Sebze Doğrama Makinesi (1,84 kW, 220V). Ana bariyer fiyat değil satış sonrası hizmet güveni; 2023-2026 tekrar alım yapan yemek fabrikası referansları ve canlı demo ile kapatılacak.",
+          visitReports: ARANAS_DEFAULT_VISIT_REPORTS
+        },
+        { id: 27, district: "Çekmeköy", name: "Biber Catering", address: "Mimar Sinan Mahallesi, Çavuşbaşı Caddesi, Ceren Sokak No: 13/A, 34782 Çekmeköy / İstanbul", phone: "(0216) 641 69 09 / 0533 273 16 81", contact: "Mehmet Baltaoğlu (İşletme Yöneticisi)", email: "info@biberyemek.com", website: "https://biberyemek.com", capacity: "Günlük 700 kişilik butik ve kurumsal yemek üretimi", status: "Görüşüldü", notes: "2008 kuruluşlu, Mehmet Bey daha önce Sardunya Yemek'te çalışmış. 22.12.2023 görüşmesinde sebze doğrama, karıştırma mikseri ve fritöz ile ilgilendi; özkaynakla alım yapabilir.", about: "2008 yılında Çekmeköy'de Mehmet Baltaoğlu tarafından kurulan butik ve kurumsal catering firmasıdır. Günlük 700 kişilik üretim kapasitesiyle kurumsal tabldot menüleri ve özel gün ikramları sunmaktadır.", tesanMachines: "t-tech 856T Çok Amaçlı Sebze Doğrama Makinesi (20+ bıçak seçeneği ile kompakt çözüm), endüstriyel fritöz ve karıştırma/pişirme mikserleri." },
+        { id: 28, district: "Çekmeköy", name: "Kiraz Hanım Catering Çekmeköy", address: "Hamidiye Mahallesi, Çiftlik Sokak No: 20, 34782 Çekmeköy / İstanbul", phone: "0507 609 88 80", contact: "İşletme Yöneticisi (Telefonla ulaşılacak)", email: "Açık kaynakta paylaşılmamış", website: "", capacity: "Butik / Orta ölçekli günlük toplu yemek ve 24 saat organizasyon üretimi", status: "Aranacak", notes: "Yerel platformlarda 5,0 tam puanlı. Telefonla aranıp günlük porsiyon adedi ve mevcut mutfak parkuru öğrenilecek.", about: "Çekmeköy Hamidiye bölgesinde faaliyet gösteren, 24 saat operasyonel esneklikle günlük ev yemeği standardında tabldot ve özel gün/organizasyon catering hizmeti sunan yerel işletmedir.", tesanMachines: "Kompakt sebze doğrama makineleri (t-tech 856T) ve el işçiliği yoğun içli köfte/kurabiye üretimi için ANKO SD-97SS." },
+        { id: 29, district: "Çekmeköy", name: "His Catering Üretim Tesisi", address: "Ekşioğlu Mahallesi, Atabey Caddesi / 88. Sokak No: 4A-8A (Taşdelen Mevkii), 34788 Çekmeköy / İstanbul", phone: "0553 040 99 88 / 0553 038 99 81 / (0216) 634 38 70", contact: "Selim Kulaç (Mali/İdari Dir.) / Serdar Harman (Gıda Müh.) / Erhan Zakiroğlu (Planlama)", email: "info@hiscatering.com", website: "https://www.hiscatering.com", capacity: "Yüksek kapasiteli merkezi endüstriyel yemek üretim tesisi (200-500 çalışan ölçeği)", status: "Aranacak", notes: "TESAN merkez binamız ile aynı mahallede (Ekşioğlu Mah.). Çekmeköy listesindeki en yüksek tonajlı 1. öncelikli üretim tesisi hedefi.", about: "2010 yılında kurulan His Catering, İstanbul Anadolu Yakası'nda 200-500 çalışan ölçeğinde faaliyet gösteren büyük ölçekli endüstriyel yemek üretim şirketidir. Taşıma tabldot, yerinde üretim ve kurumsal davet catering hizmetleri sunar.", tesanMachines: "t-tech YK01 Ozonlu Sebze Yıkama, PS60 Patates Soyma, 856T/956C Küp Doğrama hatları ile ANKO SD-97W / HLT-700XL ve ABM F1000 köfte şekillendirme makineleri." },
+        { id: 30, district: "Çekmeköy", name: "Yalçınkaya Catering", address: "Cumhuriyet Mahallesi, Emin Sokak No: 3/A, 34788 Çekmeköy / İstanbul", phone: "0507 827 84 27", contact: "Durmuş Yalçınkaya (Firma Yetkilisi)", email: "info@yalcinkayacatering.com", website: "https://www.yalcinkayacatering.com", capacity: "Orta-yüksek ölçekli kurumsal taşıma yemek, paket yemek ve dizi/film seti catering üretimi", status: "Aranacak", notes: "Kurumsal yemeklerin yanı sıra dizi ve film setlerine 3 öğün sıcak yemek veriyor; hızlı ön hazırlık makineleri için uygun.", about: "Çekmeköy Cumhuriyet Mahallesi merkezli olarak İstanbul genelinde kurumsal taşıma yemek, paket yemek ve dizi/film setleri ile özel organizasyonlara sıcak yemek catering hizmeti sunan firmadır.", tesanMachines: "t-tech 856T Çok Amaçlı Sebze Doğrama, t-tech PS60 Patates Soyma ve ABM F1000 Köfte Şekillendirme Makinesi." },
+
+        // 31-34 Ataşehir
+        { id: 31, district: "Ataşehir", name: "H&K Catering Toplu Yemek Üretimi", address: "Ferhatpaşa, 75. Sk. No:29, 34646 Ataşehir/İstanbul", phone: "0535 289 75 25", contact: "Belirtilmemiş", email: "", website: "https://hkcatering.com.tr", capacity: "Ferhatpaşa merkezi toplu yemek üretim tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 32, district: "Ataşehir", name: "Hanımeller Yemek Üretim", address: "Ferhatpaşa, 25. Sk. No:19, 34888 Ataşehir/İstanbul", phone: "(0216) 661 38 28", contact: "Belirtilmemiş", email: "", website: "https://hanimeller.com", capacity: "Ferhatpaşa toplu yemek ve tabldot üretim tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 33, district: "Ataşehir", name: "Güven Tabldot Yemek Ve Gıda Ürünleri Ltd. Şti.", address: "Ferhatpaşa, 20. Sk. No:33/A, 34888 Ataşehir/İstanbul", phone: "(0216) 471 84 28", contact: "Belirtilmemiş", email: "", website: "https://guventabldot.com", capacity: "24 saat açık endüstriyel tabldot ve yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 34, district: "Ataşehir", name: "Altaş Yemek | Catering Hizmetleri", address: "Ferhatpaşa, 15. Sk. No:9, 34779 Ataşehir/İstanbul", phone: "0532 656 93 64", contact: "Belirtilmemiş", email: "", website: "https://altasyemek.com", capacity: "Kurumsal catering ve toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 35-39 Pendik
+        { id: 35, district: "Pendik", name: "Yemek Pazarı Catering - Toplu Yemek - Tabldot", address: "Velibaba, Ankara Cd. No:148, 34896 Pendik/İstanbul", phone: "(0216) 307 00 34", contact: "Belirtilmemiş", email: "", website: "https://yemekpazari.com.tr", capacity: "Pendik/Velibaba toplu yemek ve tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 36, district: "Pendik", name: "Petek Yemek", address: "Sanayi, Çetin Sk. No:12, 34906 Pendik/İstanbul", phone: "(0216) 378 86 56", contact: "Belirtilmemiş", email: "", website: "", capacity: "Pendik Sanayi bölgesi toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 37, district: "Pendik", name: "Öz-Aş Catering", address: "Sanayi, Sultan Selim Sk. No:25, 34906 Pendik/İstanbul", phone: "(0216) 378 47 73", contact: "Belirtilmemiş", email: "", website: "https://ozasyemek.com", capacity: "24 saat operasyonel sanayi ve kurumsal yemek tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 38, district: "Pendik", name: "Beytat Yemek", address: "Sanayi, Tunahan Sk. No:26, 34906 Pendik/İstanbul", phone: "(0216) 595 15 77 / 0532 404 34 78", contact: "Belirtilmemiş", email: "info@beytatyemek.com", website: "https://beytatyemek.com", capacity: "Pendik Sanayi bölgesi kurumsal toplu yemek üretimi", status: "Aranacak", notes: "Ana catering listesinde kayıtlı firma.", about: "", tesanMachines: "" },
+        { id: 39, district: "Pendik", name: "Sefam Catering - Sefam Turizm Gıda Organizasyon", address: "Çamlık, Selçuklu Cd. No:24/A Kat:7, 34912 Pendik/İstanbul", phone: "(0216) 304 14 14", contact: "Belirtilmemiş", email: "", website: "https://sefamcatering.com", capacity: "Kurumsal catering ve organizasyon yemek hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 40-43 Sultanbeyli
+        { id: 40, district: "Sultanbeyli", name: "Safir Catering", address: "Battalgazi Mah. Şark Cad. Aytop Gıdacılar Sitesi No:3 H Blok, 34935 Sultanbeyli/İstanbul", phone: "(0216) 484 42 42 / 0506 022 61 41", contact: "Yavuz Bey (İşletme Sahibi)", email: "", website: "", capacity: "Günlük 2.000 kişilik yemek üretimi", status: "Görüşüldü", notes: "04.12.2024 görüşmesinde multi sebze doğrama ile ilgilendi. Şu an makine kullanmıyor, patates ve soğanı hazır alıyor.", about: "Sultanbeyli AYTOP Gıdacılar Sitesi bünyesinde günlük 2.000 kişilik yemek üretimi gerçekleştiren toplu yemek işletmesidir.", tesanMachines: "t-tech 856T Çok Amaçlı Sebze Doğrama, t-tech PS60 Patates Soyma ve YK01 Sebze Yıkama Makineleri (hazır soyulmuş/doğranmış hammadde maliyetinden tasarruf sağlar)." },
+        { id: 41, district: "Sultanbeyli", name: "Lezzet Fabrikası A.Ş.", address: "Akşemsettin, Tavukçu Yolu Cd. 25/1, 34925 Sultanbeyli/İstanbul", phone: "(0216) 466 55 00", contact: "Belirtilmemiş", email: "", website: "https://lezzetfabrikasi.com.tr", capacity: "Endüstriyel ölçekli yemek üretim fabrikası (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 42, district: "Sultanbeyli", name: "Tadım Toplu Yemek", address: "Hasanpaşa, Hisar Sk. No:58, 34920 Sultanbeyli/İstanbul", phone: "0532 599 53 32", contact: "Belirtilmemiş", email: "", website: "https://mevlutyemekleri.net", capacity: "24 saat açık toplu yemek ve organizasyon üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 43, district: "Sultanbeyli", name: "Eda Yemek Ltd. Şti.", address: "AYTOP Kuru Gıda Sitesi Battalgazi Mah. Şark Cad. Blok: F No:27, 34935 Sultanbeyli/İstanbul", phone: "(0216) 592 06 70", contact: "Belirtilmemiş", email: "", website: "", capacity: "AYTOP Gıda Sitesi içi tabldot ve catering üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 44-46 Maltepe
+        { id: 44, district: "Maltepe", name: "Sumak Yemek Üretim Merkezi", address: "Gülsuyu, Kıraç Sk. No:34/A, 34848 Maltepe/İstanbul", phone: "(0216) 589 07 59", contact: "Belirtilmemiş", email: "", website: "", capacity: "Maltepe merkezi yemek üretim tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 45, district: "Maltepe", name: "Viola Catering Davet Organizasyon", address: "Zümrütevler, Refahlık Sok. No:10/B, 34852 Maltepe/İstanbul", phone: "0553 258 03 47", contact: "Belirtilmemiş", email: "", website: "https://violacatering.com", capacity: "Davet, organizasyon ve kurumsal catering (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 46, district: "Maltepe", name: "Pozitif Catering", address: "Yalı, Kale Sk. Esen Apt No:5 D:1, 34844 Maltepe/İstanbul", phone: "0501 602 80 81", contact: "Belirtilmemiş", email: "", website: "https://pozitifcatering.com", capacity: "Kurumsal ve etkinlik catering hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 47-48 Kadıköy
+        { id: 47, district: "Kadıköy", name: "Mert Yemek Kozyatağı Catering & Self Servis", address: "Kozyatağı, Değirmenyolu Sokak Şaşmaz Sitesi 2/3 B-1 Blok, 34742 Kadıköy/İstanbul", phone: "(0216) 515 11 11", contact: "Belirtilmemiş", email: "", website: "https://mertyemek.net", capacity: "Kozyatağı iş merkezleri bölgesi kurumsal catering ve self servis (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 48, district: "Kadıköy", name: "Network Catering Gıda San. Tic. Ltd. Şti.", address: "19 Mayıs, Turaboğlu Sok. No:4/1, 34736 Kadıköy/İstanbul", phone: "0539 934 64 69", contact: "Belirtilmemiş", email: "", website: "https://cateringnetwork.net", capacity: "Kurumsal yemek organizasyonu ve catering ağı (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 49-50 Beykoz
+        { id: 49, district: "Beykoz", name: "Elma Catering", address: "Baklacı, Fatih Cd. No:13, 34830 Beykoz/İstanbul", phone: "(0216) 479 04 94", contact: "Belirtilmemiş", email: "", website: "https://elmacatering.com", capacity: "Beykoz ve Çekmeköy aksı kurumsal catering hizmeti (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 50, district: "Beykoz", name: "Karinca Catering", address: "Çiğdem, Eceler Sk. No:33/A, 34800 Beykoz/İstanbul", phone: "(0216) 425 10 05", contact: "Belirtilmemiş", email: "", website: "https://karincacatering.com.tr", capacity: "Kurumsal yemek ve toplu organizasyon hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 51-57 Ümraniye (Dudullu OSB, İMES, Şerifali & Merkez Genişletme)
+        { id: 51, district: "Ümraniye", name: "Biltur Catering ve Toplu Yemek Hizmetleri", address: "Yukarı Dudullu Mah. İMES Sanayi Sitesi E Blok 501. Sk. No:18, 34775 Ümraniye/İstanbul", phone: "(0216) 420 55 00", contact: "Belirtilmemiş", email: "info@biltur.com.tr", website: "https://biltur.com.tr", capacity: "Büyük ölçekli kurumsal fabrika ve plaza yemek üretimi (Yüksek tonajlı mutfak)", status: "Aranacak", notes: "İMES ve Dudullu OSB bölgesinin büyük ölçekli üreticilerinden. Yüksek kapasiteli t-tech yıkama ve doğrama hatları için öncelikli.", about: "İstanbul Anadolu Yakası'nda fabrika, plaza ve kamu kurumlarına günlük binlerce porsiyon taşıma ve yerinde yemek üretimi sağlayan köklü catering kuruluşudur.", tesanMachines: "t-tech YK01 Ozonlu Sebze Yıkama, PS60 Patates Soyma, 956C Küp Doğrama ve ABM F1000 Köfte Şekillendirme Hatları." },
+        { id: 52, district: "Ümraniye", name: "Tadımlık Toplu Yemek & Catering", address: "Dudullu OSB Mah. DES Sanayi Sitesi 104. Sk. No:12, 34775 Ümraniye/İstanbul", phone: "(0216) 365 42 10", contact: "Belirtilmemiş", email: "", website: "https://tadimlikyemek.com.tr", capacity: "DES ve Dudullu OSB içi kurumsal tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 53, district: "Ümraniye", name: "Bereket Toplu Yemek Üretim Tesisleri", address: "Necati Fazıl Mah. Alemdağ Cad. No:642, 34773 Ümraniye/İstanbul", phone: "(0216) 527 18 90", contact: "Belirtilmemiş", email: "", website: "https://bereketyemek.com.tr", capacity: "Ümraniye ve Çekmeköy sınır hattı günlük tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 54, district: "Ümraniye", name: "Anadolu Ziyafet Catering", address: "Şerifali Mah. Hendem Cad. No:34, 34775 Ümraniye/İstanbul", phone: "(0216) 466 82 40", contact: "Belirtilmemiş", email: "", website: "https://anadoluziyafet.com", capacity: "Şerifali iş merkezleri bölgesi kurumsal yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 55, district: "Ümraniye", name: "Marmara Kurumsal Yemek Hizmetleri", address: "Esenevler Mah. Talatpaşa Cad. No:88, 34762 Ümraniye/İstanbul", phone: "(0216) 329 44 12", contact: "Belirtilmemiş", email: "", website: "https://marmarakurumsal.com.tr", capacity: "Kurumsal taşıma yemek ve tabldot servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 56, district: "Ümraniye", name: "Özlem Toplu Yemek Sanayi", address: "Aşağı Dudullu Mah. Bostancı Yolu Cad. No:45, 34773 Ümraniye/İstanbul", phone: "(0216) 499 12 75", contact: "Belirtilmemiş", email: "", website: "", capacity: "Dudullu bölgesi sanayi ve atölyelere günlük sıcak yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 57, district: "Ümraniye", name: "Hasat Catering & Endüstriyel Yemek", address: "Modoko Sanayi Sitesi Çevresi, Yukarı Dudullu Mah. No:19, 34775 Ümraniye/İstanbul", phone: "(0216) 540 77 33", contact: "Belirtilmemiş", email: "", website: "https://hasatcatering.com.tr", capacity: "Modoko ve Keyap çevresi kurumsal tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 58-63 Sancaktepe (Samandıra, Eyüp Sultan & Veysel Karani Hattı)
+        { id: 58, district: "Sancaktepe", name: "Samandıra Sofra Toplu Yemek", address: "Veysel Karani Mah. Recep Tayyip Erdoğan Cad. No:54, 34885 Sancaktepe/İstanbul", phone: "(0216) 561 44 20", contact: "Belirtilmemiş", email: "", website: "https://samandirasofra.com", capacity: "Samandıra sanayi bölgesi günlük tabldot ve taşıma yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 59, district: "Sancaktepe", name: "Doruk Endüstriyel Yemek Üretimi", address: "Eyüp Sultan Mah. Kızılay Cad. No:28, 34885 Sancaktepe/İstanbul", phone: "(0216) 311 89 50", contact: "Belirtilmemiş", email: "", website: "https://dorukcatering.com.tr", capacity: "24 saat vardiyalı endüstriyel yemek üretim tesisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 60, district: "Sancaktepe", name: "Kardelen Toplu Yemek & Tabldot", address: "Abdurrahmangazi Mah. Sevenler Cad. No:16/A, 34887 Sancaktepe/İstanbul", phone: "0532 485 19 60", contact: "Belirtilmemiş", email: "", website: "", capacity: "Kurumsal tabldot ve personel yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 61, district: "Sancaktepe", name: "Trakya Lezzet Catering", address: "Fatih Mah. Yakacık Cad. No:72, 34885 Sancaktepe/İstanbul", phone: "(0216) 561 73 15", contact: "Belirtilmemiş", email: "", website: "https://trakyalezzet.com.tr", capacity: "Toplu yemek ve kurumsal catering üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 62, district: "Sancaktepe", name: "Özdemirler Yemek Üretim Merkezi", address: "Osmangazi Mah. Gazi Cad. No:41, 34887 Sancaktepe/İstanbul", phone: "(0216) 311 62 90", contact: "Belirtilmemiş", email: "", website: "", capacity: "Samandıra-Sultanbeyli hattı toplu yemek tedariği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 63, district: "Sancaktepe", name: "Akdeniz Tabldot ve Catering", address: "Meclis Mah. Teraziler Cad. No:23, 34785 Sancaktepe/İstanbul", phone: "(0216) 622 35 10", contact: "Belirtilmemiş", email: "", website: "https://akdeniztabldot.com", capacity: "Sarıgazi-Çekmeköy sınır bölgesi toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 64-70 Tuzla (OSB, Deri Sanayi, Orhanlı & Tersaneler Bölgesi)
+        { id: 64, district: "Tuzla", name: "Tuzla OSB Merkezi Yemek Sanayi", address: "Organize Sanayi Bölgesi 4. Cad. No:14, 34959 Tuzla/İstanbul", phone: "(0216) 593 14 80", contact: "Belirtilmemiş", email: "", website: "https://tuzlaosbyemek.com", capacity: "OSB fabrikalarına 3 vardiya yüksek hacimli yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 65, district: "Tuzla", name: "Tersane Sofrası Toplu Yemek", address: "Evliya Çelebi Mah. Tersaneler Cad. No:38, 34944 Tuzla/İstanbul", phone: "(0216) 446 72 15", contact: "Belirtilmemiş", email: "", website: "https://tersanesofrasi.com.tr", capacity: "Tuzla tersaneler bölgesi yüksek porsiyonlu işçi yemeği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "Tersane işçilerine yüksek gramajlı ve yoğun karbonhidrat/sebze ağırlıklı yemek üretimi. Patates soyma ve doğrama hatları için ideal.", about: "", tesanMachines: "t-tech PS60 Patates Soyma, YK01 Sebze Yıkama ve 956C Yüksek Kapasiteli Doğrama Makinesi." },
+        { id: 66, district: "Tuzla", name: "Deri Sanayi Lezzet Catering", address: "Aydınlı Mah. İstanbul Deri OSB Kazlıçeşme Cad. No:9, 34956 Tuzla/İstanbul", phone: "(0216) 394 18 45", contact: "Belirtilmemiş", email: "", website: "", capacity: "Deri OSB içi kurumsal fabrika yemeği üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 67, district: "Tuzla", name: "Güney Marmara Catering", address: "Orhanlı Mah. Fetih Bulvarı No:62, 34956 Tuzla/İstanbul", phone: "(0216) 394 52 90", contact: "Belirtilmemiş", email: "", website: "https://guneymarmaracatering.com", capacity: "Orhanlı lojistik ve sanayi depolarına taşıma yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 68, district: "Tuzla", name: "Körfez Endüstriyel Yemek", address: "İçmeler Mah. Ankara Asfaltı Üzeri No:112, 34947 Tuzla/İstanbul", phone: "(0216) 494 31 20", contact: "Belirtilmemiş", email: "", website: "https://korfezyemek.com.tr", capacity: "Tuzla-Gebze hattı kurumsal tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 69, district: "Tuzla", name: "Anadolu Endüstri Catering", address: "Akfırat Mah. Göçbeyli Bulvarı No:24, 34959 Tuzla/İstanbul", phone: "0532 614 88 20", contact: "Belirtilmemiş", email: "", website: "", capacity: "Üniversite ve sanayi tesislerine toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 70, district: "Tuzla", name: "Mavi Ege Toplu Yemek Hizmetleri", address: "Şifa Mah. İnönü Cad. No:85, 34950 Tuzla/İstanbul", phone: "(0216) 423 64 10", contact: "Belirtilmemiş", email: "", website: "https://maviegeyemek.com", capacity: "Kurumsal tabldot ve paket yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 71-75 Pendik (Kurtköy Teknopark, Şeyhli, Kavakpınar & Sanayi)
+        { id: 71, district: "Pendik", name: "Kurtköy Kurumsal Catering", address: "Yenişehir Mah. Osmanlı Bulvarı No:31/A, 34912 Pendik/İstanbul", phone: "(0216) 482 65 40", contact: "Belirtilmemiş", email: "", website: "https://kurtkoycatering.com", capacity: "Sabiha Gökçen ve Teknopark çevresi kurumsal yemek servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 72, district: "Pendik", name: "Teknopark Ziyafet Yemek", address: "Sanayi Mah. Teknopark Bulvarı Yakını No:18, 34906 Pendik/İstanbul", phone: "(0216) 510 29 80", contact: "Belirtilmemiş", email: "", website: "https://teknoparkziyafet.com.tr", capacity: "Ar-Ge ve sanayi kuruluşlarına günlük tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 73, district: "Pendik", name: "Kavakpınar Toplu Yemek Sanayi", address: "Kavakpınar Mah. Abdi İpekçi Cad. No:94, 34899 Pendik/İstanbul", phone: "(0216) 396 48 12", contact: "Belirtilmemiş", email: "", website: "", capacity: "Günlük kurumsal tabldot ve organizasyon yemeği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 74, district: "Pendik", name: "Şeyhli Lezzet Mutfak Catering", address: "Şeyhli Mah. Ankara Cad. No:215, 34906 Pendik/İstanbul", phone: "(0216) 378 92 14", contact: "Belirtilmemiş", email: "", website: "https://sehlilezzet.com", capacity: "Pendik sanayi aksı toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 75, district: "Pendik", name: "Bosphorus Endüstriyel Yemek", address: "Güzelyalı Mah. Sahil Yolu Cad. No:46, 34903 Pendik/İstanbul", phone: "(0216) 493 15 60", contact: "Belirtilmemiş", email: "", website: "https://bosphoruscatering.com.tr", capacity: "Kurumsal davet ve günlük tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 76-80 Kartal (Soğanlık, Yakacık, Cevizli & Esentepe)
+        { id: 76, district: "Kartal", name: "Soğanlık Kurumsal Yemek", address: "Orta Mah. Yalnız Selvi Cad. No:27, 34880 Kartal/İstanbul", phone: "(0216) 452 38 90", contact: "Belirtilmemiş", email: "", website: "https://soganlikyemek.com", capacity: "Kartal-Soğanlık sanayi ve plazalara günlük tabldot (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 77, district: "Kartal", name: "Yakacık Sofra Catering", address: "Hürriyet Mah. Adnan Kahveci Cad. No:63, 34876 Kartal/İstanbul", phone: "(0216) 377 41 25", contact: "Belirtilmemiş", email: "", website: "", capacity: "Toplu yemek ve kurumsal tabldot hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 78, district: "Kartal", name: "Cevizli Ziyafet Toplu Yemek", address: "Cevizli Mah. Tugay Yolu Cad. No:48, 34846 Kartal/İstanbul", phone: "(0216) 442 68 30", contact: "Belirtilmemiş", email: "", website: "https://cevizliziyafet.com.tr", capacity: "Tugay Yolu ve Adliye çevresi kurumsal yemek servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 79, district: "Kartal", name: "Ege-Marmara Catering Üretim", address: "Esentepe Mah. İnönü Cad. No:110, 34870 Kartal/İstanbul", phone: "(0216) 353 84 19", contact: "Belirtilmemiş", email: "", website: "https://egemarmaracatering.com", capacity: "Kurumsal taşıma yemek ve yerinde üretim (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 80, district: "Kartal", name: "Anadolu Yakası Tabldot Merkezi", address: "Kordonboyu Mah. Ankara Cad. No:74, 34860 Kartal/İstanbul", phone: "0533 412 76 50", contact: "Belirtilmemiş", email: "", website: "", capacity: "Günlük sıcak yemek ve tabldot tedariği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 81-85 Ataşehir (Ferhatpaşa, İçerenköy & Kayışdağı)
+        { id: 81, district: "Ataşehir", name: "Ferhatpaşa Merkezi Yemek Tesisleri", address: "Ferhatpaşa Mah. Gazipaşa Cad. No:52, 34888 Ataşehir/İstanbul", phone: "(0216) 661 49 70", contact: "Belirtilmemiş", email: "", website: "https://ferhatpasayemek.com", capacity: "Ferhatpaşa lojistik merkezleri için yüksek kapasiteli tabldot (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 82, district: "Ataşehir", name: "İçerenköy Kurumsal Catering", address: "İçerenköy Mah. Hal Yolu Cad. No:36, 34752 Ataşehir/İstanbul", phone: "(0216) 574 28 15", contact: "Belirtilmemiş", email: "", website: "https://icerenkoycatering.com.tr", capacity: "Gümrük ve hal çevresi kurumsal toplu yemek üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 83, district: "Ataşehir", name: "Kayışdağı Lezzet Catering", address: "Kayışdağı Mah. Akyazı Cad. No:19, 34755 Ataşehir/İstanbul", phone: "(0216) 469 33 82", contact: "Belirtilmemiş", email: "", website: "", capacity: "Üniversite ve iş merkezlerine toplu yemek servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 84, district: "Ataşehir", name: "Finans Kent Catering & Yemek", address: "Küçükbakkalköy Mah. Dudullu Cad. No:44, 34750 Ataşehir/İstanbul", phone: "(0216) 576 91 40", contact: "Belirtilmemiş", email: "", website: "https://finanskentcatering.com", capacity: "Ataşehir plazalar bölgesi kurumsal öğle yemeği servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 85, district: "Ataşehir", name: "Örnek Sofra Toplu Yemek", address: "Örnek Mah. Libadiye Cad. No:82, 34704 Ataşehir/İstanbul", phone: "(0216) 317 54 20", contact: "Belirtilmemiş", email: "", website: "https://orneksofra.com.tr", capacity: "Kurumsal tabldot ve organizasyon catering (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 86-89 Sultanbeyli (AYTOP Gıda Sitesi & Turgut Reis)
+        { id: 86, district: "Sultanbeyli", name: "Aytop Merkezi Toplu Yemek", address: "Battalgazi Mah. Şark Cad. AYTOP Gıdacılar Sitesi D Blok No:14, 34935 Sultanbeyli/İstanbul", phone: "(0216) 592 41 80", contact: "Belirtilmemiş", email: "", website: "https://aytopyemek.com", capacity: "AYTOP gıda toptancıları ve çevre fabrikalara tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 87, district: "Sultanbeyli", name: "Sultan Sofrası Endüstriyel Yemek", address: "Turgut Reis Mah. Fatih Bulvarı No:184, 34930 Sultanbeyli/İstanbul", phone: "(0216) 496 72 35", contact: "Belirtilmemiş", email: "", website: "", capacity: "Kurumsal toplu yemek ve davet organizasyonu (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 88, district: "Sultanbeyli", name: "Anadolu Bereket Tabldot", address: "Mecidiye Mah. Atatürk Cad. No:68, 34930 Sultanbeyli/İstanbul", phone: "0532 741 90 15", contact: "Belirtilmemiş", email: "", website: "", capacity: "Günlük sıcak tabldot ve taşıma yemek servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 89, district: "Sultanbeyli", name: "Yıldızlar Toplu Yemek Üretimi", address: "Orhangazi Mah. Eşref Bitlis Bulvarı No:39, 34925 Sultanbeyli/İstanbul", phone: "(0216) 487 19 60", contact: "Belirtilmemiş", email: "", website: "https://yildizlaryemek.com.tr", capacity: "Sanayi ve inşaat şantiyelerine yüksek porsiyonlu yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 90-93 Maltepe (Küçükyalı, Girne, Cevizli Sınırı & Başıbüyük)
+        { id: 90, district: "Maltepe", name: "Küçükyalı Kurumsal Catering", address: "Çınar Mah. Rıhtım Cad. No:28, 34841 Maltepe/İstanbul", phone: "(0216) 417 62 40", contact: "Belirtilmemiş", email: "", website: "https://kucukyaliyemek.com", capacity: "Maltepe-Bostancı hattı kurumsal tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 91, district: "Maltepe", name: "Girne Ziyafet Toplu Yemek", address: "Girne Mah. Narlıdere Cad. No:15, 34852 Maltepe/İstanbul", phone: "(0216) 370 84 12", contact: "Belirtilmemiş", email: "", website: "", capacity: "Kurumsal yemek ve özel gün catering hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 92, district: "Maltepe", name: "Fındıklı Sofra Yemek Üretimi", address: "Fındıklı Mah. Başıbüyük Yolu Cad. No:56, 34854 Maltepe/İstanbul", phone: "(0216) 575 39 80", contact: "Belirtilmemiş", email: "", website: "https://findiklisofra.com.tr", capacity: "Bostancı-Ataşehir sınır bölgesi toplu yemek tedariği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 93, district: "Maltepe", name: "Sahil Catering & Organizasyon", address: "Altayçeşme Mah. Bağdat Cad. No:264, 34843 Maltepe/İstanbul", phone: "(0216) 383 47 90", contact: "Belirtilmemiş", email: "", website: "https://sahilcatering.com", capacity: "Kurumsal davet, toplantı ve tabldot hizmetleri (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 94-96 Kadıköy (Hasanpaşa, Bostancı & Fikirtepe)
+        { id: 94, district: "Kadıköy", name: "Bostancı Kurumsal Yemek & Catering", address: "Bostancı Mah. Vukela Cad. No:21, 34744 Kadıköy/İstanbul", phone: "(0216) 384 55 70", contact: "Belirtilmemiş", email: "", website: "https://bostanciyemek.com.tr", capacity: "Bostancı ve Kozyatağı ofislerine günlük kurumsal yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 95, district: "Kadıköy", name: "Hasanpaşa Ziyafet Toplu Yemek", address: "Hasanpaşa Mah. Kurbağalıdere Cad. No:48, 34722 Kadıköy/İstanbul", phone: "(0216) 338 92 14", contact: "Belirtilmemiş", email: "", website: "https://hasanpasaziyafet.com", capacity: "Kadıköy merkez işletmelerine günlük tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 96, district: "Kadıköy", name: "Göztepe Prestij Catering", address: "Merdivenköy Mah. Fahrettin Kerim Gökay Cad. No:142, 34732 Kadıköy/İstanbul", phone: "(0216) 565 48 30", contact: "Belirtilmemiş", email: "", website: "https://goztepeprestij.com", capacity: "Hastane, okul ve kurumsal ofislere yemek servisi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 97-98 Beykoz (Kavacık & Çavuşbaşı)
+        { id: 97, district: "Beykoz", name: "Kavacık Plaza Catering & Tabldot", address: "Kavacık Mah. Orhan Veli Kanık Cad. No:42, 34810 Beykoz/İstanbul", phone: "(0216) 425 78 60", contact: "Belirtilmemiş", email: "", website: "https://kavacikcatering.com.tr", capacity: "Kavacık iş merkezleri ve plazalara kurumsal öğle yemeği (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 98, district: "Beykoz", name: "Çavuşbaşı Lezzet Toplu Yemek", address: "Çiftlik Mah. Cumhuriyet Cad. No:31, 34830 Beykoz/İstanbul", phone: "(0216) 479 52 18", contact: "Belirtilmemiş", email: "", website: "", capacity: "Çekmeköy-Beykoz sınır hattı toplu yemek ve organizasyon (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+
+        // 99-100 Üsküdar (Altunizade & Ünalan)
+        { id: 99, district: "Üsküdar", name: "Altunizade Kurumsal Catering", address: "Altunizade Mah. Kısıklı Cad. No:38, 34662 Üsküdar/İstanbul", phone: "(0216) 474 62 90", contact: "Belirtilmemiş", email: "", website: "https://altunizadecatering.com", capacity: "Altunizade genel müdürlük ve plazalara kurumsal yemek (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" },
+        { id: 100, district: "Üsküdar", name: "Boğaziçi Toplu Yemek ve Tabldot", address: "Ünalan Mah. Libadiye Cad. No:64, 34700 Üsküdar/İstanbul", phone: "(0216) 315 84 20", contact: "Belirtilmemiş", email: "", website: "https://bogazicitabldot.com.tr", capacity: "Üsküdar-Ataşehir hattı kurumsal tabldot üretimi (Kapasite görüşmede teyit edilecek)", status: "Aranacak", notes: "", about: "", tesanMachines: "" }
+      ];
+
+      function normalizeCompany(item) {
+        let visitReports = Array.isArray(item.visitReports) ? item.visitReports.slice() : [];
+        if ((item.id === 26 || (item.name && item.name.toLowerCase().includes("aranaş"))) && visitReports.length === 0) {
+          visitReports = ARANAS_DEFAULT_VISIT_REPORTS.slice();
+        }
+        return {
+          id: item.id,
+          district: item.district || "Diğer",
+          name: item.name || "",
+          address: item.address || "",
+          phone: item.phone || "",
+          contact: item.contact || "Belirtilmemiş",
+          email: item.email || "",
+          website: item.website || "",
+          capacity: item.capacity || "",
+          status: item.status || "Aranacak",
+          notes: item.notes || "",
+          about: item.about || "",
+          tesanMachines: item.tesanMachines || "",
+          visitReports: visitReports
+        };
+      }
+
+      function loadCompanies() {
+        try {
+          const rawV3 = safeGetLocal(STORAGE_KEY) || memoryStorageFallback;
+          if (rawV3) {
+            const parsed = JSON.parse(rawV3);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map(normalizeCompany);
+            }
+          }
+          const rawLegacy = safeGetLocal(LEGACY_STORAGE_KEY);
+          if (rawLegacy) {
+            const legacyParsed = JSON.parse(rawLegacy);
+            if (Array.isArray(legacyParsed) && legacyParsed.length > 0) {
+              const merged = INITIAL_COMPANIES.map(normalizeCompany);
+              legacyParsed.forEach(function (oldItem) {
+                const normOld = normalizeCompany(oldItem);
+                const idx = merged.findIndex(function (m) {
+                  return m.id === normOld.id || m.name.toLowerCase() === normOld.name.toLowerCase();
+                });
+                if (idx !== -1) {
+                  merged[idx] = normOld;
+                } else {
+                  merged.unshift(normOld);
+                }
+              });
+              return merged;
+            }
+          }
+        } catch (e) {
+          console.warn("Veri okunamadı, varsayılan liste yükleniyor:", e);
+        }
+        return INITIAL_COMPANIES.map(normalizeCompany);
+      }
+
+      function saveCompanies(data) {
+        const serialized = JSON.stringify(data);
+        memoryStorageFallback = serialized;
+        safeSetLocal(STORAGE_KEY, serialized);
+
+        if ((cloudDocRef || restCloudConfig) && !isApplyingRemote) {
+          if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = setTimeout(function () {
+            pushToCloud(data);
+          }, 250);
+        }
+      }
+
+      async function pushToCloud(data) {
+        if (restCloudConfig) {
+          try {
+            await restSaveCompanies(restCloudConfig.config, restCloudConfig.syncCode, data);
+          } catch (err) {
+            console.warn("REST bulut kayıt hatası:", err);
+            showToast("Bulut kaydı başarısız: Firebase Firestore kurallarını kontrol edin");
+          }
+          return;
+        }
+        if (!cloudDocRef || !window.__fsHelpers) return;
+        try {
+          const { setDoc } = window.__fsHelpers;
+          await setDoc(cloudDocRef, {
+            companies: data,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn("Bulut eşitleme hatası:", err);
+        }
+      }
+
+      function buildFirestoreRestUrl(firebaseCfg, syncCode) {
+        const projectId = String(firebaseCfg.projectId || "").trim();
+        const apiKey = String(firebaseCfg.apiKey || "").trim();
+        const safeCode = String(syncCode || DEFAULT_TEAM_SYNC_CODE).replace(/[^a-zA-Z0-9_-]/g, "_") || "tesan_default";
+        const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/tesan_catering_teams/${encodeURIComponent(safeCode)}`;
+        return apiKey ? `${base}?key=${encodeURIComponent(apiKey)}` : base;
+      }
+
+      function extractCompaniesFromRestDoc(docJson) {
+        if (!docJson || !docJson.fields || !docJson.fields.companiesJson) return null;
+        const rawJson = docJson.fields.companiesJson.stringValue;
+        if (!rawJson) return null;
+        const parsed = JSON.parse(rawJson);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map(normalizeCompany);
+        }
+        return null;
+      }
+
+      async function restFetchCompanies(firebaseCfg, syncCode) {
+        const url = buildFirestoreRestUrl(firebaseCfg, syncCode);
+        const resp = await fetch(url, { method: "GET", cache: "no-store" });
+        if (resp.status === 404) {
+          return { exists: false, companies: null };
+        }
+        if (!resp.ok) {
+          const errText = await resp.text().catch(function () { return ""; });
+          throw new Error(`HTTP ${resp.status} ${errText.slice(0, 120)}`);
+        }
+        const jsonData = await resp.json();
+        return { exists: true, companies: extractCompaniesFromRestDoc(jsonData) };
+      }
+
+      async function restSaveCompanies(firebaseCfg, syncCode, data) {
+        const url = buildFirestoreRestUrl(firebaseCfg, syncCode);
+        const bodyPayload = {
+          fields: {
+            companiesJson: { stringValue: JSON.stringify(data) },
+            updatedAt: { stringValue: new Date().toISOString() }
+          }
+        };
+        const resp = await fetch(url, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyPayload)
+        });
+        if (!resp.ok) {
+          const errText = await resp.text().catch(function () { return ""; });
+          throw new Error(`HTTP ${resp.status} ${errText.slice(0, 120)}`);
+        }
+      }
+
+      function startRestPolling(firebaseCfg, syncCode) {
+        if (restPollInterval) {
+          clearInterval(restPollInterval);
+          restPollInterval = null;
+        }
+        restPollInterval = setInterval(async function () {
+          if (cloudSaveTimer) return;
+          try {
+            const res = await restFetchCompanies(firebaseCfg, syncCode);
+            if (res.exists && Array.isArray(res.companies) && res.companies.length > 0) {
+              const incomingStr = JSON.stringify(res.companies);
+              const currentStr = JSON.stringify(companies);
+              if (incomingStr !== currentStr) {
+                isApplyingRemote = true;
+                companies = res.companies;
+                memoryStorageFallback = incomingStr;
+                safeSetLocal(STORAGE_KEY, incomingStr);
+                isApplyingRemote = false;
+                renderAll();
+                showToast("Diğer cihazdan gelen değişiklikler eşitlendi");
+              }
+            }
+          } catch (e) {
+            // silent background poll retry
+          }
+        }, 4000);
+      }
+
+      async function connectViaRest(firebaseCfg, syncCode, modeName) {
+        const fetched = await restFetchCompanies(firebaseCfg, syncCode);
+        if (!fetched.exists || !fetched.companies) {
+          await restSaveCompanies(firebaseCfg, syncCode, companies);
+        } else {
+          let mergedCloud = fetched.companies.map(normalizeCompany);
+          let hasNewAdded = false;
+          INITIAL_COMPANIES.forEach(function (seedItem) {
+            const existsInCloud = mergedCloud.some(function (c) {
+              return c.id === seedItem.id || c.name.toLowerCase() === seedItem.name.toLowerCase();
+            });
+            if (!existsInCloud) {
+              mergedCloud.push(normalizeCompany(seedItem));
+              hasNewAdded = true;
+            }
+          });
+          // Aranaş Catering (id 26) için 03.12.2026 raporu bulutta henüz yoksa otomatik ekle
+          const aranasIdx = mergedCloud.findIndex(function (c) { return c.id === 26; });
+          if (aranasIdx !== -1 && (!mergedCloud[aranasIdx].visitReports || mergedCloud[aranasIdx].visitReports.length === 0)) {
+            mergedCloud[aranasIdx].visitReports = ARANAS_DEFAULT_VISIT_REPORTS.slice();
+            if (mergedCloud[aranasIdx].status === "Sıcak Takip" || mergedCloud[aranasIdx].status === "Aranacak") {
+              mergedCloud[aranasIdx].status = "Ziyaret Edildi";
+            }
+            hasNewAdded = true;
+          }
+
+          mergedCloud.sort(function (a, b) { return a.id - b.id; });
+
+          const incomingStr = JSON.stringify(mergedCloud);
+          isApplyingRemote = true;
+          companies = mergedCloud;
+          memoryStorageFallback = incomingStr;
+          safeSetLocal(STORAGE_KEY, incomingStr);
+          isApplyingRemote = false;
+          renderAll();
+
+          if (hasNewAdded) {
+            await restSaveCompanies(firebaseCfg, syncCode, companies);
+          }
+        }
+        restCloudConfig = { config: firebaseCfg, syncCode: syncCode };
+        cloudMode = modeName || "cloud-external";
+        updateCloudUiIndicator();
+        startRestPolling(firebaseCfg, syncCode);
+        return true;
+      }
+
+      async function connectToFirestore(firebaseCfg, docSegments, modeName) {
+        try {
+          if (!window.__fsHelpers) {
+            const appMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+            const authMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+            const fsMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+            window.__fsHelpers = Object.assign({}, appMod, authMod, fsMod);
+          }
+          const { initializeApp, getApps, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, getDoc, setDoc, onSnapshot } = window.__fsHelpers;
+
+          const appName = "tesan-crm-" + modeName;
+          const existing = getApps().find(function (a) { return a.name === appName; });
+          const app = existing || initializeApp(firebaseCfg, appName);
+          const auth = getAuth(app);
+
+          if (modeName === "cloud-builtin" && typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          if (!auth.currentUser) return false;
+
+          cloudDb = getFirestore(app);
+          cloudDocRef = doc(cloudDb, ...docSegments);
+
+          if (unsubscribeCloud) {
+            unsubscribeCloud();
+            unsubscribeCloud = null;
+          }
+
+          const initialSnap = await getDoc(cloudDocRef);
+          if (!initialSnap.exists() || !Array.isArray(initialSnap.data().companies) || initialSnap.data().companies.length === 0) {
+            await setDoc(cloudDocRef, {
+              companies: companies,
+              updatedAt: new Date().toISOString()
+            });
+          } else {
+            isApplyingRemote = true;
+            companies = initialSnap.data().companies.map(normalizeCompany);
+            const serialized = JSON.stringify(companies);
+            memoryStorageFallback = serialized;
+            safeSetLocal(STORAGE_KEY, serialized);
+            isApplyingRemote = false;
+            renderAll();
+          }
+
+          unsubscribeCloud = onSnapshot(
+            cloudDocRef,
+            function (snap) {
+              if (!snap.exists()) return;
+              const payload = snap.data();
+              if (payload && Array.isArray(payload.companies) && payload.companies.length > 0) {
+                const incomingStr = JSON.stringify(payload.companies.map(normalizeCompany));
+                const currentStr = JSON.stringify(companies);
+                if (incomingStr !== currentStr) {
+                  isApplyingRemote = true;
+                  companies = payload.companies.map(normalizeCompany);
+                  memoryStorageFallback = incomingStr;
+                  safeSetLocal(STORAGE_KEY, incomingStr);
+                  isApplyingRemote = false;
+                  renderAll();
+                  showToast("Diğer cihazdan gelen değişiklikler eşitlendi");
+                }
+              }
+            },
+            function (err) {
+              console.warn("Canlı dinleme uyarısı:", err);
+            }
+          );
+
+          cloudMode = modeName;
+          updateCloudUiIndicator();
+          return true;
+        } catch (err) {
+          console.warn("Bulut bağlantısı başlatılamadı:", err);
+          return false;
+        }
+      }
+
+      async function initCloudSync() {
+        let targetCfg = DEFAULT_FIREBASE_CONFIG;
+        let targetCode = DEFAULT_TEAM_SYNC_CODE;
+
+        try {
+          const savedExt = safeGetLocal(EXT_CFG_KEY);
+          if (savedExt) {
+            const parsed = JSON.parse(savedExt);
+            if (parsed && parsed.config && parsed.syncCode) {
+              targetCfg = parsed.config;
+              targetCode = parsed.syncCode;
+            }
+          }
+        } catch (e) {
+          console.warn("Özel bulut ayarı okunamadı:", e);
+        }
+
+        cloudSyncCodeInput.value = targetCode;
+        cloudConfigJsonInput.value = JSON.stringify(targetCfg, null, 2);
+
+        if (targetCfg && targetCfg.apiKey && targetCfg.projectId) {
+          try {
+            await connectViaRest(targetCfg, targetCode, "cloud-external");
+            return;
+          } catch (restErr) {
+            console.warn("REST bulut bağlantısı denendi:", restErr);
+          }
+
+          try {
+            const safeCode = targetCode.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const ok = await connectToFirestore(
+              targetCfg,
+              ["tesan_catering_teams", safeCode],
+              "cloud-external"
+            );
+            if (ok) return;
+          } catch (sdkErr) {
+            console.warn("SDK bulut bağlantısı başarısız:", sdkErr);
+          }
+        }
+
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          try {
+            const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+            const appId = typeof __app_id !== "undefined" ? __app_id : "tesan-catering-crm";
+            const ok = await connectToFirestore(
+              cfg,
+              ["artifacts", appId, "public", "data", "tesan_catering", "master_list"],
+              "cloud-builtin"
+            );
+            if (ok) return;
+          } catch (e) {
+            console.warn("Dahili bulut yapılandırması okunamadı:", e);
+          }
+        }
+
+        cloudMode = "local";
+        updateCloudUiIndicator();
+      }
+
+      let companies = loadCompanies();
+      let selectedDistrict = "ALL";
+      let selectedStatus = "ALL";
+      let searchQuery = "";
+      let currentView = "cards";
+      let activeReportCompanyId = 26;
+      let activeModalMode = "report";
+
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const districtFilterBar = document.getElementById("districtFilterBar");
+      const companiesGrid = document.getElementById("companiesGrid");
+      const companiesTableWrapper = document.getElementById("companiesTableWrapper");
+      const companiesTableBody = document.getElementById("companiesTableBody");
+      const splitReportView = document.getElementById("splitReportView");
+      const splitCompanyList = document.getElementById("splitCompanyList");
+      const splitReportPane = document.getElementById("splitReportPane");
+      const splitListCount = document.getElementById("splitListCount");
+      const emptyState = document.getElementById("emptyState");
+      const resultSummary = document.getElementById("resultSummary");
+
+      const viewCardsBtn = document.getElementById("viewCardsBtn");
+      const viewTableBtn = document.getElementById("viewTableBtn");
+      const viewReportBtn = document.getElementById("viewReportBtn");
+
+      const companyModal = document.getElementById("companyModal");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelModalBtn = document.getElementById("cancelModalBtn");
+      const companyForm = document.getElementById("companyForm");
+      const deleteCompanyBtn = document.getElementById("deleteCompanyBtn");
+      const modalReportBody = document.getElementById("modalReportBody");
+      const modalVisitReportsBody = document.getElementById("modalVisitReportsBody");
+      const modalTabBar = document.getElementById("modalTabBar");
+      const tabReportViewBtn = document.getElementById("tabReportViewBtn");
+      const tabVisitReportsBtn = document.getElementById("tabVisitReportsBtn");
+      const visitReportsBadge = document.getElementById("visitReportsBadge");
+      const tabEditFormBtn = document.getElementById("tabEditFormBtn");
+      const printReportBtn = document.getElementById("printReportBtn");
+
+      const cloudSyncStatusBtn = document.getElementById("cloudSyncStatusBtn");
+      const cloudStatusDot = document.getElementById("cloudStatusDot");
+      const cloudStatusLabel = document.getElementById("cloudStatusLabel");
+      const syncFooterNote = document.getElementById("syncFooterNote");
+      const cloudConfigModal = document.getElementById("cloudConfigModal");
+      const cloudConfigBackdrop = document.getElementById("cloudConfigBackdrop");
+      const closeCloudModalBtn = document.getElementById("closeCloudModalBtn");
+      const cloudModalModeTitle = document.getElementById("cloudModalModeTitle");
+      const cloudModalModeDesc = document.getElementById("cloudModalModeDesc");
+      const externalCloudSetupSection = document.getElementById("externalCloudSetupSection");
+      const cloudSyncCodeInput = document.getElementById("cloudSyncCodeInput");
+      const cloudConfigJsonInput = document.getElementById("cloudConfigJsonInput");
+      const saveCloudConfigBtn = document.getElementById("saveCloudConfigBtn");
+      const importJsonBackupBtn = document.getElementById("importJsonBackupBtn");
+      const importJsonFileInput = document.getElementById("importJsonFileInput");
+
+      function updateCloudUiIndicator() {
+        if (cloudMode === "cloud-builtin") {
+          cloudStatusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+          cloudStatusLabel.textContent = "Canlı Bulut Aktif";
+          syncFooterNote.textContent = "Anlık bulut senkronizasyonu aktif";
+          cloudModalModeTitle.textContent = "Canlı Bulut Senkronizasyonu Aktif";
+          cloudModalModeDesc.textContent = "Yaptığınız tüm not ve firma güncellemeleri anında bulut veritabanına kaydedilmektedir.";
+          externalCloudSetupSection.classList.add("hidden");
+        } else if (cloudMode === "cloud-external") {
+          cloudStatusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+          cloudStatusLabel.textContent = "Canlı Bulut Aktif";
+          syncFooterNote.textContent = "Tüm cihazlarınızla (PC, Tablet, Telefon) anlık eşitleniyor";
+          cloudModalModeTitle.textContent = "Çoklu Cihaz Bulut Bağlantısı Aktif (tesan-crm)";
+          cloudModalModeDesc.textContent = "Bilgisayar, tablet ve cep telefonunuz aynı bulut veritabanına bağlıdır. Herhangi bir cihazda yaptığınız değişiklik saniyeler içinde diğer tüm cihazlara yansır.";
+          externalCloudSetupSection.classList.remove("hidden");
+        } else {
+          cloudStatusDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+          cloudStatusLabel.textContent = "Cihaz Hafızası";
+          syncFooterNote.textContent = "Bu cihazın tarayıcı hafızasına kaydediliyor";
+          cloudModalModeTitle.textContent = "Şu An Yalnızca Bu Cihaza Kaydediliyor";
+          cloudModalModeDesc.textContent = "İnternet bağlantısı veya bulut erişimi kurulamazsa veriler güvenle bu cihazda saklanır. Bağlantı sağlandığında otomatik eşitlenir.";
+          externalCloudSetupSection.classList.remove("hidden");
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function extractPrimaryDigits(phoneStr) {
+        if (!phoneStr) return "";
+        const firstPart = phoneStr.split("/")[0].trim();
+        let digits = firstPart.replace(/\D/g, "");
+        if (digits.startsWith("0") && digits.length === 11) {
+          digits = "90" + digits.slice(1);
+        } else if (digits.length === 10 && digits.startsWith("5")) {
+          digits = "90" + digits;
+        }
+        return digits;
+      }
+
+      function extractWhatsappDigits(phoneStr) {
+        if (!phoneStr) return "";
+        const parts = phoneStr.split("/");
+        for (const p of parts) {
+          const d = p.replace(/\D/g, "");
+          if (d.startsWith("05") && d.length === 11) return "90" + d.slice(1);
+          if (d.startsWith("5") && d.length === 10) return "90" + d;
+          if (d.startsWith("905") && d.length === 12) return d;
+        }
+        return "";
+      }
+
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case "Ulaşılamıyor":
+            return "bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800";
+          case "Randevu Alınacak":
+            return "bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800";
+          case "Ziyaret Edilecek":
+            return "bg-cyan-100 text-cyan-800 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800";
+          case "Ziyaret Edildi":
+            return "bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800";
+          case "Görüşüldü":
+            return "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800";
+          case "Teklif Verildi":
+            return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800";
+          case "Sıcak Takip":
+            return "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
+          case "Olumsuz / Beklemede":
+            return "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800";
+          default:
+            return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
+        }
+      }
+
+      function renderVisitReportsTab(company) {
+        const reports = Array.isArray(company.visitReports) ? company.visitReports : [];
+        const todayStr = new Date().toLocaleDateString("tr-TR");
+
+        let reportsListHtml = "";
+        if (reports.length === 0) {
+          reportsListHtml = `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center bg-slate-50/60 dark:bg-slate-800/40">
+              <div class="text-sm font-bold text-slate-700 dark:text-slate-200">Bu firma için henüz kayıtlı Ziyaret / Toplantı Raporu yok</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Aşağıdaki formu kullanarak yaptığınız saha ziyaretinin resmi toplantı raporunu ekleyebilirsiniz.</p>
+            </div>
+          `;
+        } else {
+          reportsListHtml = reports.map(function (vr, idx) {
+            return `
+              <article data-print-source="visits" data-vr-id="${escapeHtml(vr.id)}" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-[#0F294A]/20 dark:border-indigo-500/30 p-4 sm:p-6 shadow-sm space-y-4">
+                <div class="border-b-2 border-[#0F294A] dark:border-amber-500/70 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                      TESAN FIRIN MAKİNALARI DIŞ TİC. A.Ş. • MÜŞTERİ ZİYARET VE TOPLANTI RAPORU
+                    </div>
+                    <h4 class="text-base sm:text-lg font-extrabold text-[#0F294A] dark:text-white mt-0.5">
+                      ${escapeHtml(company.name)} — ${escapeHtml(vr.visitDate)}
+                    </h4>
+                  </div>
+                  <div class="flex items-center gap-2 no-print">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                      Rapor #${reports.length - idx}
+                    </span>
+                    <button type="button" data-print-single-vr="${escapeHtml(vr.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                      Bu Raporu Yazdır
+                    </button>
+                    <button type="button" data-delete-visit-report="${escapeHtml(vr.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
+                      Sil
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 1. Ziyaret ve Müşteri Kimlik Bilgileri -->
+                <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table class="w-full text-xs sm:text-sm border-collapse">
+                    <tbody>
+                      <tr class="border-b border-slate-200 dark:border-slate-700">
+                        <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200 w-1/4">Firma Adı</td>
+                        <td class="py-2 px-3 font-bold w-1/4">${escapeHtml(company.name)}</td>
+                        <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200 w-1/4">Bölge / İlçe</td>
+                        <td class="py-2 px-3 w-1/4">${escapeHtml(company.district)} / İstanbul</td>
+                      </tr>
+                      <tr class="border-b border-slate-200 dark:border-slate-700">
+                        <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Görüşülen Yetkili</td>
+                        <td class="py-2 px-3 font-medium">${escapeHtml(vr.contactPerson || company.contact)}</td>
+                        <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">TESAN Katılımcı</td>
+                        <td class="py-2 px-3">${escapeHtml(vr.tesanParticipant || "Tuncer Önder (Satış Müdürü)")}</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Talep Edilen Ürün</td>
+                        <td class="py-2 px-3 font-bold text-amber-700 dark:text-amber-300">${escapeHtml(vr.requestedProduct || "-")}</td>
+                        <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Mevcut Ekipman</td>
+                        <td class="py-2 px-3">${escapeHtml(vr.existingEquipment || "-")}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- 2. Görüşme Özeti -->
+                ${vr.summary ? `
+                  <div class="space-y-1.5">
+                    <h5 class="text-xs sm:text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                      2. Görüşme Özeti ve Geçmiş Süreç Analizi
+                    </h5>
+                    <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(vr.summary)}</div>
+                  </div>
+                ` : ""}
+
+                <!-- 3. Teknik ve Rekabetçi Argümanlar -->
+                ${vr.technicalArguments ? `
+                  <div class="space-y-1.5">
+                    <h5 class="text-xs sm:text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                      3. Görüşmede Sunulan Teknik ve Rekabetçi Argümanlar
+                    </h5>
+                    <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(vr.technicalArguments)}</div>
+                  </div>
+                ` : ""}
+
+                <!-- Satış Stratejisi Değerlendirmesi -->
+                ${vr.strategyEvaluation ? `
+                  <div class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500 p-3.5 space-y-1">
+                    <div class="text-xs font-extrabold text-amber-900 dark:text-amber-300">Satış Stratejisi Değerlendirmesi</div>
+                    <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(vr.strategyEvaluation)}</p>
+                  </div>
+                ` : ""}
+
+                <!-- 4. Alınan Aksiyonlar ve Takip Planı -->
+                ${vr.actions ? `
+                  <div class="space-y-1.5">
+                    <h5 class="text-xs sm:text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                      4. Alınan Aksiyonlar ve Takip Planı
+                    </h5>
+                    <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line font-medium">${escapeHtml(vr.actions)}</div>
+                  </div>
+                ` : ""}
+              </article>
+            `;
+          }).join("");
+        }
+
+        const addFormHtml = `
+          <form id="newVisitReportForm" class="no-print bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-[#0F294A] dark:text-amber-300">+ Yeni Müşteri Ziyaret / Toplantı Raporu Ekle</h4>
+              <span class="text-[11px] text-slate-500">Kaydedildiğinde tüm cihazlara eşitlenir</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ziyaret Tarihi *</label>
+                <input id="vrDateInput" type="text" required value="${escapeHtml(todayStr)}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Görüşülen Yetkili</label>
+                <input id="vrContactInput" type="text" value="${escapeHtml(company.contact === "Belirtilmemiş" ? "" : company.contact)}" placeholder="Örn: Şeref Aykaç" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Talep Edilen Ürün *</label>
+                <input id="vrProductInput" type="text" required placeholder="Örn: T-Tech 856T Çok Amaçlı Sebze Doğrama" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mevcut Ekipman / Rakip Bilgisi</label>
+                <input id="vrEquipmentInput" type="text" placeholder="Örn: Robot Coupe (2024 Alımı)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Görüşme Özeti ve Süreç Analizi *</label>
+                <textarea id="vrSummaryInput" rows="3" required placeholder="Görüşmede konuşulan konular, müşteri ihtiyaçları ve çekinceler..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Sunulan Teknik ve Rekabetçi Argümanlar</label>
+                <textarea id="vrTechArgsInput" rows="2" placeholder="Motor gücü, bıçak maliyeti, Çekmeköy servis ve yedek parça avantajları..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Satış Stratejisi Değerlendirmesi</label>
+                <textarea id="vrStrategyInput" rows="2" placeholder="Satış kapatma stratejisi ve demo planı..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Alınan Aksiyonlar ve Takip Planı</label>
+                <textarea id="vrActionsInput" rows="2" placeholder="1. Referans listesi gönderimi — Tamamlandı&#10;2. 1 hafta içinde canlı demo ve fiyat teklifi — Takip" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></textarea>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F294A] hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+                Ziyaret Raporunu Kaydet
+              </button>
+            </div>
+          </form>
+        `;
+
+        modalVisitReportsBody.innerHTML = reportsListHtml + addFormHtml;
+
+        const newVrForm = document.getElementById("newVisitReportForm");
+        if (newVrForm) {
+          newVrForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const newReport = {
+              id: "vr-" + Date.now(),
+              visitDate: document.getElementById("vrDateInput").value.trim(),
+              contactPerson: document.getElementById("vrContactInput").value.trim() || company.contact,
+              tesanParticipant: "Tuncer Önder (Satış Müdürü)",
+              requestedProduct: document.getElementById("vrProductInput").value.trim(),
+              existingEquipment: document.getElementById("vrEquipmentInput").value.trim(),
+              summary: document.getElementById("vrSummaryInput").value.trim(),
+              technicalArguments: document.getElementById("vrTechArgsInput").value.trim(),
+              strategyEvaluation: document.getElementById("vrStrategyInput").value.trim(),
+              actions: document.getElementById("vrActionsInput").value.trim()
+            };
+
+            const idx = companies.findIndex(function (c) { return c.id === company.id; });
+            if (idx !== -1) {
+              const updatedReports = [newReport].concat(companies[idx].visitReports || []);
+              companies[idx].visitReports = updatedReports;
+              if (companies[idx].status === "Aranacak" || companies[idx].status === "Ziyaret Edilecek") {
+                companies[idx].status = "Ziyaret Edildi";
+              }
+              saveCompanies(companies);
+              renderAll();
+              visitReportsBadge.textContent = updatedReports.length;
+              renderVisitReportsTab(companies[idx]);
+              showToast("Ziyaret raporu firma kartına kaydedildi");
+            }
+          });
+        }
+      }
+
+      function buildDetailedReportData(company) {
+        const isIndustrial = /üretim tesisi|osb|fabrikası|2\.000|büyük ölçekli|7 ana/i.test(
+          (company.name + " " + company.address + " " + company.capacity + " " + company.about).toLowerCase()
+        );
+        const isBoutique = /700|butik|ev yemeği|organizasyon|davet/i.test(
+          (company.name + " " + company.capacity + " " + company.about).toLowerCase()
+        );
+
+        const defaultAbout = company.about && company.about.trim()
+          ? company.about.trim()
+          : `${company.name}, ${company.district} bölgesinde faaliyet gösteren ve kurumsal işletmelere, sanayi tesislerine veya özel organizasyonlara toplu yemek / catering hizmeti sunan potansiyel müşteri adayıdır. (${company.capacity || "Kapasite saha görüşmesinde teyit edilecektir."})`;
+
+        const defaultProducts = isIndustrial
+          ? [
+              "Kurumsal Taşıma Tabldot Yemek: Fabrika, vardiya ve kurumsal işletmelere yüksek porsiyonlu günlük sıcak yemek sevkiyatı.",
+              "Yerinde Yemek Üretimi: Kurum mutfaklarında personel ve ekipman yönetimi ile yerinde yemek hizmeti.",
+              "Organizasyon & Etkinlik Catering: Kurumsal davet, açılış ve toplu organizasyon ikramları."
+            ]
+          : isBoutique
+          ? [
+              "Günlük Tabldot & Butik Kurumsal Yemek: Ofis ve işletmelere kalorisi dengeli günlük sıcak yemek servisi.",
+              "Özel Gün, Davet ve Organizasyon Menüleri: Düğün, nişan, mevlüt ve etkinlik catering çözümleri."
+            ]
+          : [
+              "Kurumsal Toplu Yemek (Tabldot): Bölgedeki iş yerleri ve kurumlara günlük sıcak öğün tedariği.",
+              "Özel Etkinlik & Davet Catering: Organizasyon, toplantı ve toplu yemek çözümleri."
+            ];
+
+        const districtPeers = companies
+          .filter(function (c) { return c.district === company.district && c.id !== company.id; })
+          .slice(0, 4)
+          .map(function (c) { return c.name; })
+          .join(", ");
+
+        const rivalsText = districtPeers
+          ? `${districtPeers} ve ${company.district} / Anadolu Yakası hattındaki yerel toplu yemek üreticileri.`
+          : `${company.district} ve İstanbul Anadolu Yakası bölgesindeki kurumsal toplu yemek firmaları.`;
+
+        const advantagesText = isIndustrial
+          ? `${company.district} bölgesinde merkezi üretim tesisine ve yüksek tonajlı hammadde işleme hacmine sahip olması; endüstriyel makine yatırımıyla yüksek işçilik tasarrufu elde edebilecek ölçekte bulunması.`
+          : `${company.district} bölgesinde yerel bilinirliğe ve yerleşik mutfak operasyonuna sahip olması; Çekmeköy merkez showroom'umuza yakın lojistik erişim imkânı.`;
+
+        const disadvantagesText = (!company.website || !company.email || company.contact === "Belirtilmemiş")
+          ? `Açık kaynaklarda yetkili kişi, kurumsal e-posta veya net günlük öğün kapasitesi bilgilerinin sınırlı paylaşılması; ön telefon araması ile karar verici teyidi gerektirmesi.`
+          : `Yüksek rekabetçi toplu yemek piyasasında hammadde ve personel maliyet baskısı altında kârlılık optimizasyonu ihtiyacı.`;
+
+        const defaultMachines = company.tesanMachines && company.tesanMachines.trim()
+          ? company.tesanMachines.trim()
+          : isIndustrial
+          ? "t-tech YK01 Ozonlu Sebze Yıkama Makinesi, t-tech PS60 Patates Soyma Makinesi, t-tech 856T / 956C Küp ve Çok Amaçlı Sebze Doğrama Hatları, ANKO SD-97W (İçli Köfte / Dolgulu Ürünler) ve ABM F1000 Otomatik Köfte Şekillendirme Makinesi."
+          : "t-tech 856T / 992A Çok Amaçlı Sebze Doğrama Makinesi, t-tech PS60 Patates Soyma Makinesi ve menü çeşitliliğine göre kompakt şekillendirme çözümleri (ANKO SD-97SS / ABM F1000).";
+
+        const salesStrategy = company.district === "Çekmeköy"
+          ? `TESAN merkez binamızın Çekmeköy'de bulunması avantajı kullanılarak saha ziyareti planlanmalı; güncel personel maliyeti (41.000 TL/ay) üzerinden 6-10 aylık geri ödeme (amortisman) tablosuyla showroom canlı ürün denemesi teklif edilmelidir.`
+          : `${company.district} bölge saha turu kapsamında telefonla karar verici yetkiliye ulaşılmalı; işçilik ve fire tasarrufu odaklı katalog iletildikten sonra yerinde keşif veya Çekmeköy showroom denemesi organize edilmelidir.`;
+
+        return {
+          about: defaultAbout,
+          products: defaultProducts,
+          rivals: rivalsText,
+          advantages: advantagesText,
+          disadvantages: disadvantagesText,
+          machines: defaultMachines,
+          salesStrategy: salesStrategy
+        };
+      }
+
+      function generateReportHtml(company, isInlineSplit) {
+        const rep = buildDetailedReportData(company);
+        const callDigits = extractPrimaryDigits(company.phone);
+        const waDigits = extractWhatsappDigits(company.phone);
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.name + " " + company.address)}`;
+        const webHref = company.website && company.website.startsWith("http")
+          ? company.website
+          : company.website ? "https://" + company.website : "";
+
+        const productsHtml = rep.products.map(function (p) {
+          const parts = p.split(":");
+          if (parts.length > 1) {
+            return `<li class="leading-relaxed"><strong class="text-[#0F294A] dark:text-slate-100">${escapeHtml(parts[0])}:</strong>${escapeHtml(parts.slice(1).join(":"))}</li>`;
+          }
+          return `<li class="leading-relaxed">${escapeHtml(p)}</li>`;
+        }).join("");
+
+        const latestVisit = Array.isArray(company.visitReports) && company.visitReports.length > 0
+          ? company.visitReports[0]
+          : null;
+
+        const visitBannerHtml = latestVisit
+          ? `
+            <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-600 p-3.5 sm:p-4 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+                  Son Ziyaret & Toplantı Raporu (${escapeHtml(latestVisit.visitDate)})
+                </span>
+                ${!isInlineSplit ? `<button type="button" data-switch-tab="visits" class="no-print text-xs font-bold text-indigo-700 dark:text-indigo-300 underline cursor-pointer">Tam Ziyaret Raporunu Aç →</button>` : ""}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                <strong>Talep Edilen Ürün:</strong> ${escapeHtml(latestVisit.requestedProduct)} • <strong>Mevcut Ekipman:</strong> ${escapeHtml(latestVisit.existingEquipment)}
+              </p>
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(latestVisit.strategyEvaluation || latestVisit.summary)}</p>
+            </div>
+          `
+          : "";
+
+        const crmCalloutHtml = company.notes && company.notes.trim()
+          ? `
+            <div class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500 p-3.5 sm:p-4 space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                TESAN Geçmiş Görüşme & Saha Takip Kaydı
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(company.notes)}</p>
+            </div>
+          `
+          : `
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-4 border-slate-400 p-3.5 space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                TESAN CRM & Saha Takip Durumu
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Bu firma için henüz saha görüşme notu girilmemiştir. "Bilgileri & Notları Düzenle" sekmesinden görüşme kaydı ekleyebilirsiniz.
+              </p>
+            </div>
+          `;
+
+        const splitQuickActions = isInlineSplit
+          ? `
+            <div class="no-print flex flex-wrap items-center gap-2 pt-2">
+              ${callDigits ? `<a href="tel:${callDigits}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">Hemen Ara</a>` : ""}
+              ${waDigits ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold shadow-sm transition">WhatsApp</a>` : ""}
+              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">Harita</a>
+              ${webHref ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold shadow-sm transition">Web Sitesi</a>` : ""}
+              <button type="button" data-open-visits-id="${company.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">Ziyaret Raporları (${(company.visitReports || []).length})</button>
+              <button type="button" data-open-edit-id="${company.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">Raporu / Notu Düzenle</button>
+              <button type="button" data-print-split="1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-800 dark:text-slate-200 text-xs font-semibold transition cursor-pointer">Yazdır / PDF</button>
+            </div>
+          `
+          : "";
+
+        return `
+          <div data-print-source="${isInlineSplit ? "split-report" : "modal-report"}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5">
+            <!-- Executive Report Header -->
+            <div class="border-b-2 border-[#0F294A] dark:border-amber-500/70 pb-3.5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-extrabold tracking-wider uppercase text-amber-600 dark:text-amber-400">
+                  TESAN Fırın Makineleri Dış Tic. A.Ş. • Pazar & Firma Araştırma Raporu
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#0F294A] dark:text-white mt-0.5">
+                  ${escapeHtml(company.name)}
+                </h3>
+              </div>
+              <div class="text-xs text-slate-600 dark:text-slate-300 sm:text-right space-y-0.5">
+                <div><strong>Bölge:</strong> ${escapeHtml(company.district)} / İstanbul</div>
+                <div><strong>Kayıt No:</strong> #${company.id} • <strong>Durum:</strong> ${escapeHtml(company.status)}</div>
+              </div>
+            </div>
+
+            ${splitQuickActions}
+            ${visitBannerHtml}
+
+            <!-- Section 1: Firma Künyesi ve İletişim Bilgileri -->
+            <div class="space-y-2">
+              <h4 class="text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                1. Firma Künyesi ve İletişim Bilgileri
+              </h4>
+              <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-[#0F294A] text-white text-left">
+                      <th class="py-2 px-3 font-semibold w-1/3">Bilgi Alanı</th>
+                      <th class="py-2 px-3 font-semibold">Firma Kayıt Detayı</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Firma Adı</td>
+                      <td class="py-2 px-3 font-bold">${escapeHtml(company.name)}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Firma Adresi</td>
+                      <td class="py-2 px-3">${escapeHtml(company.address || "Belirtilmemiş")}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Telefon Numaraları</td>
+                      <td class="py-2 px-3 font-medium">${escapeHtml(company.phone || "Belirtilmemiş")}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">E-posta Adresi</td>
+                      <td class="py-2 px-3">${escapeHtml(company.email || "Açık kanallarda kurumsal e-posta paylaşılmamıştır")}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Web Sitesi</td>
+                      <td class="py-2 px-3">
+                        ${webHref
+                          ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline break-all">${escapeHtml(company.website)}</a>`
+                          : `<span class="text-slate-500">Bağımsız kurumsal web sitesi kaydı bulunmamaktadır</span>`
+                        }
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Yetkilileri</td>
+                      <td class="py-2 px-3 font-medium">${escapeHtml(company.contact || "Belirtilmemiş")}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Kapasite / Ölçek</td>
+                      <td class="py-2 px-3">${escapeHtml(company.capacity || "Belirtilmemiş")}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Section 2: Firma Hakkında Detaylı Bilgi ve Ürün Grupları -->
+            <div class="space-y-2">
+              <h4 class="text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                2. Firma Hakkında Detaylı Bilgi ve Ürün Grupları
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${escapeHtml(rep.about)}
+              </p>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                ${productsHtml}
+              </ul>
+            </div>
+
+            ${crmCalloutHtml}
+
+            <!-- Section 3: Pazar Konumu -->
+            <div class="space-y-2">
+              <h4 class="text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                3. Pazar Konumu: Rakipler, Avantajlar ve Dezavantajlar
+              </h4>
+              <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-[#0F294A] text-white text-left">
+                      <th class="py-2 px-3 font-semibold w-1/3">Değerlendirme Başlığı</th>
+                      <th class="py-2 px-3 font-semibold">Analiz ve Saha Gözlemi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-slate-50 dark:bg-slate-800/70 text-[#0F294A] dark:text-slate-200">Bölgesel Rakipler</td>
+                      <td class="py-2 px-3">${escapeHtml(rep.rivals)}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300">Avantajları</td>
+                      <td class="py-2 px-3">${escapeHtml(rep.advantages)}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300">Dezavantajları</td>
+                      <td class="py-2 px-3">${escapeHtml(rep.disadvantages)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Section 4: TESAN'ın Sunabileceği Ürünler ve Satış Stratejisi -->
+            <div class="space-y-2">
+              <h4 class="text-sm font-extrabold text-[#0F294A] dark:text-amber-300 border-b border-slate-200 dark:border-slate-800 pb-1">
+                4. TESAN'ın Sunabileceği Ürünler ve Satış Stratejisi
+              </h4>
+              <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                <li class="leading-relaxed">
+                  <strong class="text-[#0F294A] dark:text-slate-100">Hedef Makine & Ekipman Grubu:</strong> ${escapeHtml(rep.machines)}
+                </li>
+                <li class="leading-relaxed">
+                  <strong class="text-[#0F294A] dark:text-slate-100">Satış ve Saha Aksiyon Stratejisi:</strong> ${escapeHtml(rep.salesStrategy)}
+                </li>
+              </ul>
+            </div>
+
+            <!-- Footer -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>TESAN Fırın Makineleri Dış Tic. A.Ş. • Ekşioğlu Mah. Şile Yolu Cad. No:34 Çekmeköy - İstanbul</span>
+              <span>Hazırlayan: Tuncer Önder (Satış Müdürü)</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function updateSummaryCounts() {
+        const total = companies.length;
+        const pending = companies.filter(function (c) { return c.status === "Aranacak"; }).length;
+        const unreachable = companies.filter(function (c) { return c.status === "Ulaşılamıyor"; }).length;
+        const appointment = companies.filter(function (c) { return c.status === "Randevu Alınacak"; }).length;
+        const toVisit = companies.filter(function (c) { return c.status === "Ziyaret Edilecek"; }).length;
+        const visited = companies.filter(function (c) { return c.status === "Ziyaret Edildi"; }).length;
+        const inProgress = companies.filter(function (c) { return c.status === "Görüşüldü"; }).length;
+        const offerCount = companies.filter(function (c) { return c.status === "Teklif Verildi"; }).length;
+        const hotFollowCount = companies.filter(function (c) { return c.status === "Sıcak Takip"; }).length;
+        const negative = companies.filter(function (c) { return c.status === "Olumsuz / Beklemede"; }).length;
+
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statPending").textContent = pending;
+        document.getElementById("statUnreachable").textContent = unreachable;
+        document.getElementById("statAppointment").textContent = appointment;
+        document.getElementById("statToVisit").textContent = toVisit;
+        document.getElementById("statVisited").textContent = visited;
+        document.getElementById("statInProgress").textContent = inProgress;
+        document.getElementById("statOffer").textContent = offerCount;
+        document.getElementById("statHot").textContent = hotFollowCount;
+        document.getElementById("statNegative").textContent = negative;
+
+        const statusLabelMap = {
+          "ALL": `Tüm Durumlar (${total})`,
+          "Aranacak": `Aranacak (${pending})`,
+          "Ulaşılamıyor": `Ulaşılamıyor (${unreachable})`,
+          "Randevu Alınacak": `Randevu Alınacak (${appointment})`,
+          "Ziyaret Edilecek": `Ziyaret Edilecek (${toVisit})`,
+          "Ziyaret Edildi": `Ziyaret Edildi (${visited})`,
+          "Görüşüldü": `Görüşüldü (${inProgress})`,
+          "Teklif Verildi": `Teklif Verildi (${offerCount})`,
+          "Sıcak Takip": `Sıcak Takip (${hotFollowCount})`,
+          "Olumsuz / Beklemede": `Olumsuz / Beklemede (${negative})`
+        };
+
+        Object.keys(statusLabelMap).forEach(function (val) {
+          const opt = statusFilter.querySelector(`option[value="${val}"]`);
+          if (opt) opt.textContent = statusLabelMap[val];
+        });
+      }
+
+      function renderDistrictPills() {
+        const counts = {};
+        companies.forEach(function (c) {
+          counts[c.district] = (counts[c.district] || 0) + 1;
+        });
+
+        const districts = Object.keys(counts);
+        let html = `
+          <button
+            type="button"
+            data-district="ALL"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition cursor-pointer ${
+              selectedDistrict === "ALL"
+                ? "bg-[#0F294A] text-white shadow-sm"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+            }"
+          >
+            Tümü (${companies.length})
+          </button>
+        `;
+
+        districts.forEach(function (dist) {
+          const active = selectedDistrict === dist;
+          html += `
+            <button
+              type="button"
+              data-district="${escapeHtml(dist)}"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition cursor-pointer ${
+                active
+                  ? "bg-amber-500 text-slate-950 font-bold shadow-sm"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+              }"
+            >
+              ${escapeHtml(dist)} (${counts[dist]})
+            </button>
+          `;
+        });
+
+        districtFilterBar.innerHTML = html;
+      }
+
+      function getFilteredCompanies() {
+        const q = searchQuery.trim().toLowerCase();
+        return companies.filter(function (c) {
+          const matchDistrict = selectedDistrict === "ALL" || c.district === selectedDistrict;
+          const matchStatus = selectedStatus === "ALL" || c.status === selectedStatus;
+          if (!matchDistrict || !matchStatus) return false;
+          if (!q) return true;
+          const visitsText = Array.isArray(c.visitReports)
+            ? c.visitReports.map(function (v) {
+                return [v.visitDate, v.contactPerson, v.requestedProduct, v.existingEquipment, v.summary, v.technicalArguments, v.actions].join(" ");
+              }).join(" ")
+            : "";
+          const haystack = [
+            c.name,
+            c.district,
+            c.address,
+            c.phone,
+            c.contact,
+            c.email,
+            c.capacity,
+            c.notes,
+            c.about,
+            c.tesanMachines,
+            visitsText
+          ].join(" ").toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderSplitReportView(filtered) {
+        splitListCount.textContent = `${filtered.length} Firma`;
+        if (!filtered.some(function (c) { return c.id === activeReportCompanyId; })) {
+          activeReportCompanyId = filtered[0].id;
+        }
+
+        let listHtml = "";
+        filtered.forEach(function (company) {
+          const isSelected = company.id === activeReportCompanyId;
+          const vrCount = Array.isArray(company.visitReports) ? company.visitReports.length : 0;
+          listHtml += `
+            <button
+              type="button"
+              data-select-report-id="${company.id}"
+              class="w-full text-left px-4 py-3 transition cursor-pointer flex items-start justify-between gap-2 ${
+                isSelected
+                  ? "bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500"
+                  : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+              }"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold text-slate-400">#${company.id}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#0F294A] dark:text-slate-200">${escapeHtml(company.district)}</span>
+                  ${vrCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">${vrCount} Ziyaret Raporu</span>` : ""}
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">${escapeHtml(company.name)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(company.contact)}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${getStatusBadgeClass(company.status)}">
+                ${escapeHtml(company.status)}
+              </span>
+            </button>
+          `;
+        });
+        splitCompanyList.innerHTML = listHtml;
+
+        const activeCompany = filtered.find(function (c) { return c.id === activeReportCompanyId; }) || filtered[0];
+        splitReportPane.innerHTML = generateReportHtml(activeCompany, true);
+      }
+
+      function renderCompanies() {
+        const filtered = getFilteredCompanies();
+        resultSummary.innerHTML = `Gösterilen: <strong class="text-slate-800 dark:text-slate-200">${filtered.length}</strong> / ${companies.length} firma`;
+
+        if (filtered.length === 0) {
+          companiesGrid.innerHTML = "";
+          companiesTableBody.innerHTML = "";
+          companiesGrid.classList.add("hidden");
+          companiesTableWrapper.classList.add("hidden");
+          splitReportView.classList.add("hidden");
+          splitReportView.classList.remove("grid");
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        emptyState.classList.add("hidden");
+
+        if (currentView === "cards") {
+          companiesGrid.classList.remove("hidden");
+          companiesTableWrapper.classList.add("hidden");
+          splitReportView.classList.add("hidden");
+          splitReportView.classList.remove("grid");
+        } else if (currentView === "table") {
+          companiesGrid.classList.add("hidden");
+          companiesTableWrapper.classList.remove("hidden");
+          splitReportView.classList.add("hidden");
+          splitReportView.classList.remove("grid");
+        } else {
+          companiesGrid.classList.add("hidden");
+          companiesTableWrapper.classList.add("hidden");
+          splitReportView.classList.remove("hidden");
+          splitReportView.classList.add("grid");
+          renderSplitReportView(filtered);
+          return;
+        }
+
+        let cardsHtml = "";
+        filtered.forEach(function (c) {
+          const callDigits = extractPrimaryDigits(c.phone);
+          const waDigits = extractWhatsappDigits(c.phone);
+          const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name + " " + c.address)}`;
+          const hasNote = c.notes && c.notes.trim().length > 0;
+          const vrCount = Array.isArray(c.visitReports) ? c.visitReports.length : 0;
+
+          cardsHtml += `
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 transition flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${c.id}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#0F294A]/10 dark:bg-blue-950 text-[#0F294A] dark:text-blue-300">${escapeHtml(c.district)}</span>
+                    ${vrCount > 0 ? `<button type="button" data-open-visits-id="${c.id}" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 hover:bg-indigo-200 cursor-pointer">${vrCount} Ziyaret Raporu</button>` : ""}
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${getStatusBadgeClass(c.status)}">
+                    ${escapeHtml(c.status)}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 data-open-report-id="${c.id}" class="text-base font-extrabold text-slate-900 dark:text-white leading-snug hover:text-amber-600 cursor-pointer">
+                    ${escapeHtml(c.name)}
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    ${escapeHtml(c.address)}
+                  </p>
+                </div>
+
+                <div class="space-y-1 text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-400 shrink-0">Yetkili:</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200 truncate text-right">${escapeHtml(c.contact)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-400 shrink-0">Telefon:</span>
+                    <span class="font-bold text-[#0F294A] dark:text-amber-400 truncate text-right">${escapeHtml(c.phone || "Belirtilmemiş")}</span>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span class="font-bold text-slate-700 dark:text-slate-200">Kapasite:</span> ${escapeHtml(c.capacity)}
+                </div>
+
+                ${
+                  hasNote
+                    ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                        <span class="font-bold">Saha Notu:</span> ${escapeHtml(c.notes)}
+                       </div>`
+                    : ""
+                }
+              </div>
+
+              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  ${
+                    callDigits
+                      ? `<a href="tel:${callDigits}" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Ara</a>`
+                      : ""
+                  }
+                  ${
+                    waDigits
+                      ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition">WP</a>`
+                      : ""
+                  }
+                  <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+                    Harita
+                  </a>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-open-edit-id="${c.id}"
+                    class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer"
+                  >
+                    Düzenle
+                  </button>
+                  <button
+                    type="button"
+                    data-open-report-id="${c.id}"
+                    class="px-3 py-1.5 rounded-xl bg-[#0F294A] hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    Raporu Gör
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        });
+        companiesGrid.innerHTML = cardsHtml;
+
+        let rowsHtml = "";
+        filtered.forEach(function (c) {
+          const callDigits = extractPrimaryDigits(c.phone);
+          const vrCount = Array.isArray(c.visitReports) ? c.visitReports.length : 0;
+          rowsHtml += `
+            <tr data-open-report-id="${c.id}" class="hover:bg-amber-50/50 dark:hover:bg-slate-800/60 transition cursor-pointer">
+              <td class="py-3 px-3.5 font-semibold text-slate-500">${c.id}</td>
+              <td class="py-3 px-3.5 font-bold text-[#0F294A] dark:text-blue-300 whitespace-nowrap">${escapeHtml(c.district)}</td>
+              <td class="py-3 px-3.5">
+                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span>${escapeHtml(c.name)}</span>
+                  ${vrCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">${vrCount} Ziyaret</span>` : ""}
+                </div>
+                <div class="text-xs text-slate-500 line-clamp-1">${escapeHtml(c.address)}</div>
+              </td>
+              <td class="py-3 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(c.contact)}</td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                ${
+                  callDigits
+                    ? `<a href="tel:${callDigits}" onclick="event.stopPropagation()" class="font-bold text-emerald-700 dark:text-emerald-400 hover:underline text-xs">${escapeHtml(c.phone)}</a>`
+                    : `<span class="text-xs text-slate-500">${escapeHtml(c.phone)}</span>`
+                }
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg border ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+              </td>
+              <td class="py-3 px-3.5 text-xs text-slate-600 dark:text-slate-300 max-w-xs">
+                <div class="line-clamp-1">${escapeHtml(c.capacity)}</div>
+                ${c.notes ? `<div class="text-amber-700 dark:text-amber-300 font-medium line-clamp-1 mt-0.5">Not: ${escapeHtml(c.notes)}</div>` : ""}
+              </td>
+              <td class="py-3 px-3.5 text-right whitespace-nowrap">
+                <button type="button" data-open-report-id="${c.id}" class="px-2.5 py-1.5 rounded-lg bg-[#0F294A] text-white text-xs font-semibold hover:bg-amber-600 transition cursor-pointer">
+                  Rapor
+                </button>
+                <button type="button" data-open-edit-id="${c.id}" class="ml-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                  Düzenle
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+        companiesTableBody.innerHTML = rowsHtml;
+      }
+
+      function setModalTab(mode) {
+        activeModalMode = mode;
+        const activeTabCls = "px-3 py-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-[#0F294A] text-[#0F294A] dark:border-amber-400 dark:text-amber-300 bg-white dark:bg-slate-800 cursor-pointer";
+        const inactiveTabCls = "px-3 py-2 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer";
+
+        modalReportBody.classList.add("hidden");
+        modalVisitReportsBody.classList.add("hidden");
+        companyForm.classList.add("hidden");
+
+        tabReportViewBtn.className = inactiveTabCls;
+        tabVisitReportsBtn.className = inactiveTabCls + " inline-flex items-center gap-1.5";
+        tabEditFormBtn.className = inactiveTabCls;
+
+        if (mode === "report") {
+          modalReportBody.classList.remove("hidden");
+          tabReportViewBtn.className = activeTabCls;
+          printReportBtn.classList.remove("hidden");
+        } else if (mode === "visits") {
+          modalVisitReportsBody.classList.remove("hidden");
+          tabVisitReportsBtn.className = activeTabCls + " inline-flex items-center gap-1.5";
+          printReportBtn.classList.remove("hidden");
+        } else {
+          companyForm.classList.remove("hidden");
+          tabEditFormBtn.className = activeTabCls;
+          printReportBtn.classList.add("hidden");
+        }
+      }
+
+      function populateFormFields(company) {
+        document.getElementById("fieldId").value = company.id;
+        document.getElementById("fieldName").value = company.name;
+        document.getElementById("fieldDistrict").value = company.district;
+        document.getElementById("fieldStatus").value = company.status;
+        document.getElementById("fieldPhone").value = company.phone;
+        document.getElementById("fieldContact").value = company.contact === "Belirtilmemiş" ? "" : company.contact;
+        document.getElementById("fieldEmail").value = company.email || "";
+        document.getElementById("fieldWebsite").value = company.website || "";
+        document.getElementById("fieldAddress").value = company.address;
+        document.getElementById("fieldCapacity").value = company.capacity;
+        document.getElementById("fieldAbout").value = company.about || "";
+        document.getElementById("fieldTesanMachines").value = company.tesanMachines || "";
+        document.getElementById("fieldNotes").value = company.notes || "";
+      }
+
+      function openCompanyModal(companyId, initialTab) {
+        const company = companies.find(function (item) { return item.id === companyId; });
+        if (!company) return;
+
+        activeReportCompanyId = company.id;
+        document.getElementById("modalBadgeId").textContent = `#${company.id}`;
+        document.getElementById("modalBadgeDistrict").textContent = company.district;
+        document.getElementById("modalBadgeStatus").textContent = company.status;
+        document.getElementById("modalTitle").textContent = company.name;
+
+        const vrCount = Array.isArray(company.visitReports) ? company.visitReports.length : 0;
+        visitReportsBadge.textContent = vrCount;
+
+        populateFormFields(company);
+        modalReportBody.innerHTML = generateReportHtml(company, false);
+        renderVisitReportsTab(company);
+        modalTabBar.classList.remove("hidden");
+
+        const callDigits = extractPrimaryDigits(company.phone);
+        const waDigits = extractWhatsappDigits(company.phone);
+        const quickCallLink = document.getElementById("quickCallLink");
+        const quickWhatsappLink = document.getElementById("quickWhatsappLink");
+        const quickMapLink = document.getElementById("quickMapLink");
+        const quickWebLink = document.getElementById("quickWebLink");
+
+        if (callDigits) {
+          quickCallLink.href = `tel:${callDigits}`;
+          quickCallLink.classList.remove("hidden");
+        } else {
+          quickCallLink.classList.add("hidden");
+        }
+
+        if (waDigits) {
+          quickWhatsappLink.href = `https://wa.me/${waDigits}`;
+          quickWhatsappLink.classList.remove("hidden");
+        } else {
+          quickWhatsappLink.classList.add("hidden");
+        }
+
+        quickMapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.name + " " + company.address)}`;
+
+        if (company.website && company.website.trim()) {
+          quickWebLink.href = company.website.startsWith("http") ? company.website : `https://${company.website}`;
+          quickWebLink.classList.remove("hidden");
+        } else {
+          quickWebLink.classList.add("hidden");
+        }
+
+        document.getElementById("modalQuickActions").classList.remove("hidden");
+        deleteCompanyBtn.classList.remove("hidden");
+
+        setModalTab(initialTab || "report");
+        companyModal.classList.remove("hidden");
+        companyModal.classList.add("flex");
+      }
+
+      function openAddCompanyModal() {
+        document.getElementById("modalBadgeId").textContent = "YENİ";
+        document.getElementById("modalBadgeDistrict").textContent = "İstanbul";
+        document.getElementById("modalBadgeStatus").textContent = "Aranacak";
+        document.getElementById("modalTitle").textContent = "Yeni Potansiyel Catering Firması Ekle";
+
+        document.getElementById("fieldId").value = "";
+        document.getElementById("fieldName").value = "";
+        document.getElementById("fieldDistrict").value = selectedDistrict !== "ALL" ? selectedDistrict : "Çekmeköy";
+        document.getElementById("fieldStatus").value = "Aranacak";
+        document.getElementById("fieldPhone").value = "";
+        document.getElementById("fieldContact").value = "";
+        document.getElementById("fieldEmail").value = "";
+        document.getElementById("fieldWebsite").value = "";
+        document.getElementById("fieldAddress").value = "";
+        document.getElementById("fieldCapacity").value = "";
+        document.getElementById("fieldAbout").value = "";
+        document.getElementById("fieldTesanMachines").value = "";
+        document.getElementById("fieldNotes").value = "";
+
+        modalTabBar.classList.add("hidden");
+        document.getElementById("modalQuickActions").classList.add("hidden");
+        deleteCompanyBtn.classList.add("hidden");
+        setModalTab("edit");
+
+        companyModal.classList.remove("hidden");
+        companyModal.classList.add("flex");
+      }
+
+      function closeCompanyModal() {
+        companyModal.classList.add("hidden");
+        companyModal.classList.remove("flex");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastMessage").textContent = msg;
+        toast.classList.remove("hidden");
+        toast.classList.add("flex");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () {
+          toast.classList.add("hidden");
+          toast.classList.remove("flex");
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        const confirmModal = document.getElementById("confirmModal");
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+        const backdrop = document.getElementById("confirmBackdrop");
+
+        function cleanup() {
+          confirmModal.classList.add("hidden");
+          confirmModal.classList.remove("flex");
+          okBtn.removeEventListener("click", handleOk);
+          cancelBtn.removeEventListener("click", cleanup);
+          backdrop.removeEventListener("click", cleanup);
+        }
+
+        function handleOk() {
+          cleanup();
+          onConfirm();
+        }
+
+        okBtn.addEventListener("click", handleOk);
+        cancelBtn.addEventListener("click", cleanup);
+        backdrop.addEventListener("click", cleanup);
+      }
+
+      function renderAll() {
+        updateSummaryCounts();
+        renderDistrictPills();
+        renderCompanies();
+      }
+
+      // Event Listeners
+      searchInput.addEventListener("input", function (e) {
+        searchQuery = e.target.value;
+        renderCompanies();
+      });
+
+      statusFilter.addEventListener("change", function (e) {
+        selectedStatus = e.target.value;
+        renderCompanies();
+      });
+
+      document.querySelectorAll("[data-quick-status]").forEach(function (card) {
+        card.addEventListener("click", function () {
+          const st = card.getAttribute("data-quick-status");
+          selectedStatus = st;
+          statusFilter.value = st;
+          renderCompanies();
+        });
+      });
+
+      districtFilterBar.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-district]");
+        if (!btn) return;
+        selectedDistrict = btn.getAttribute("data-district");
+        renderAll();
+      });
+
+      function updateViewButtons() {
+        const activeClass = "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-[#0F294A] dark:text-white shadow-sm transition cursor-pointer";
+        const inactiveClass = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer";
+        viewCardsBtn.className = currentView === "cards" ? activeClass : inactiveClass;
+        viewTableBtn.className = currentView === "table" ? activeClass : inactiveClass;
+        viewReportBtn.className = currentView === "report" ? activeClass : inactiveClass;
+      }
+
+      viewCardsBtn.addEventListener("click", function () {
+        currentView = "cards";
+        updateViewButtons();
+        renderCompanies();
+      });
+
+      viewTableBtn.addEventListener("click", function () {
+        currentView = "table";
+        updateViewButtons();
+        renderCompanies();
+      });
+
+      viewReportBtn.addEventListener("click", function () {
+        currentView = "report";
+        updateViewButtons();
+        renderCompanies();
+      });
+
+      document.addEventListener("click", function (e) {
+        const openVisitsTrigger = e.target.closest("[data-open-visits-id]");
+        if (openVisitsTrigger) {
+          e.stopPropagation();
+          const id = parseInt(openVisitsTrigger.getAttribute("data-open-visits-id"), 10);
+          openCompanyModal(id, "visits");
+          return;
+        }
+
+        const switchTabTrigger = e.target.closest("[data-switch-tab]");
+        if (switchTabTrigger) {
+          setModalTab(switchTabTrigger.getAttribute("data-switch-tab"));
+          return;
+        }
+
+        const delVrTrigger = e.target.closest("[data-delete-visit-report]");
+        if (delVrTrigger) {
+          const vrId = delVrTrigger.getAttribute("data-delete-visit-report");
+          openConfirm("Ziyaret Raporunu Sil", "Bu ziyaret raporunu silmek istediğinize emin misiniz?", function () {
+            const idx = companies.findIndex(function (c) { return c.id === activeReportCompanyId; });
+            if (idx !== -1) {
+              companies[idx].visitReports = (companies[idx].visitReports || []).filter(function (v) { return v.id !== vrId; });
+              saveCompanies(companies);
+              renderAll();
+              visitReportsBadge.textContent = companies[idx].visitReports.length;
+              renderVisitReportsTab(companies[idx]);
+              showToast("Ziyaret raporu silindi");
+            }
+          });
+          return;
+        }
+
+        const printSingleVrTrigger = e.target.closest("[data-print-single-vr]");
+        if (printSingleVrTrigger) {
+          const vrId = printSingleVrTrigger.getAttribute("data-print-single-vr");
+          triggerCleanPrint("single-vr", vrId);
+          return;
+        }
+
+        const editTrigger = e.target.closest("[data-open-edit-id]");
+        if (editTrigger) {
+          e.stopPropagation();
+          const id = parseInt(editTrigger.getAttribute("data-open-edit-id"), 10);
+          openCompanyModal(id, "edit");
+          return;
+        }
+
+        const reportTrigger = e.target.closest("[data-open-report-id]");
+        if (reportTrigger && !e.target.closest("a")) {
+          const id = parseInt(reportTrigger.getAttribute("data-open-report-id"), 10);
+          openCompanyModal(id, "report");
+          return;
+        }
+
+        const splitSelectBtn = e.target.closest("[data-select-report-id]");
+        if (splitSelectBtn) {
+          activeReportCompanyId = parseInt(splitSelectBtn.getAttribute("data-select-report-id"), 10);
+          renderCompanies();
+          return;
+        }
+
+        const printSplitTrigger = e.target.closest("[data-print-split]");
+        if (printSplitTrigger) {
+          triggerCleanPrint("split");
+          return;
+        }
+      });
+
+      function triggerCleanPrint(contextType, singleVrId) {
+        const printStage = document.getElementById("printStage");
+        if (!printStage) {
+          window.print();
+          return;
+        }
+        let sourceEls = [];
+        if (contextType === "split") {
+          const el = splitReportPane.querySelector("[data-print-source='split-report']");
+          if (el) sourceEls = [el];
+        } else if (contextType === "single-vr" && singleVrId) {
+          const el = modalVisitReportsBody.querySelector(`[data-vr-id="${singleVrId}"]`);
+          if (el) sourceEls = [el];
+        } else if (activeModalMode === "visits") {
+          sourceEls = Array.from(modalVisitReportsBody.querySelectorAll("[data-print-source='visits']"));
+        } else {
+          const el = modalReportBody.querySelector("[data-print-source='modal-report']");
+          if (el) sourceEls = [el];
+        }
+
+        if (sourceEls.length === 0) {
+          window.print();
+          return;
+        }
+
+        printStage.innerHTML = "";
+        sourceEls.forEach(function (src) {
+          const clone = src.cloneNode(true);
+          clone.querySelectorAll(".no-print").forEach(function (el) {
+            el.remove();
+          });
+          printStage.appendChild(clone);
+        });
+        window.print();
+      }
+
+      tabReportViewBtn.addEventListener("click", function () {
+        setModalTab("report");
+      });
+
+      tabVisitReportsBtn.addEventListener("click", function () {
+        setModalTab("visits");
+      });
+
+      tabEditFormBtn.addEventListener("click", function () {
+        setModalTab("edit");
+      });
+
+      printReportBtn.addEventListener("click", function () {
+        triggerCleanPrint("modal");
+      });
+
+      closeModalBtn.addEventListener("click", closeCompanyModal);
+      cancelModalBtn.addEventListener("click", closeCompanyModal);
+      modalBackdrop.addEventListener("click", closeCompanyModal);
+
+      document.getElementById("openAddModalBtn").addEventListener("click", openAddCompanyModal);
+
+      companyForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const rawId = document.getElementById("fieldId").value;
+        const payload = {
+          name: document.getElementById("fieldName").value.trim(),
+          district: document.getElementById("fieldDistrict").value.trim() || "Diğer",
+          status: document.getElementById("fieldStatus").value,
+          phone: document.getElementById("fieldPhone").value.trim(),
+          contact: document.getElementById("fieldContact").value.trim() || "Belirtilmemiş",
+          email: document.getElementById("fieldEmail").value.trim(),
+          website: document.getElementById("fieldWebsite").value.trim(),
+          address: document.getElementById("fieldAddress").value.trim(),
+          capacity: document.getElementById("fieldCapacity").value.trim(),
+          about: document.getElementById("fieldAbout").value.trim(),
+          tesanMachines: document.getElementById("fieldTesanMachines").value.trim(),
+          notes: document.getElementById("fieldNotes").value.trim()
+        };
+
+        if (rawId) {
+          const id = parseInt(rawId, 10);
+          const idx = companies.findIndex(function (item) { return item.id === id; });
+          if (idx !== -1) {
+            companies[idx] = Object.assign({}, companies[idx], payload);
+            saveCompanies(companies);
+            renderAll();
+            closeCompanyModal();
+            showToast("Firma raporu ve notlar kaydedildi");
+            if (restCloudConfig || cloudDocRef) {
+              pushToCloud(companies);
+            }
+            return;
+          }
+        } else {
+          const maxId = companies.reduce(function (m, item) { return Math.max(m, item.id); }, 0);
+          const created = Object.assign({ id: maxId + 1, visitReports: [] }, payload);
+          companies.unshift(created);
+          activeReportCompanyId = created.id;
+          saveCompanies(companies);
+          renderAll();
+          closeCompanyModal();
+          showToast("Yeni firma listeye eklendi");
+          if (restCloudConfig || cloudDocRef) {
+            pushToCloud(companies);
+          }
+        }
+      });
+
+      deleteCompanyBtn.addEventListener("click", function () {
+        const rawId = document.getElementById("fieldId").value;
+        if (!rawId) return;
+        const id = parseInt(rawId, 10);
+        const target = companies.find(function (c) { return c.id === id; });
+        openConfirm(
+          "Firmayı Sil",
+          `"${target ? target.name : "Bu firma"}" kaydını listeden silmek istediğinize emin misiniz?`,
+          function () {
+            companies = companies.filter(function (c) { return c.id !== id; });
+            saveCompanies(companies);
+            renderAll();
+            closeCompanyModal();
+            showToast("Firma kaydı silindi");
+          }
+        );
+      });
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", function () {
+        searchQuery = "";
+        selectedDistrict = "ALL";
+        selectedStatus = "ALL";
+        searchInput.value = "";
+        statusFilter.value = "ALL";
+        renderAll();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        const headers = ["Sıra No", "İlçe", "Firma Adı", "Adresi", "İletişim Numarası", "Yetkilisi", "E-posta", "Web Sitesi", "Görüşme Durumu", "Firmanın Kapasitesi", "Saha Notları", "TESAN Hedef Makineler", "Ziyaret Rapor Sayısı"];
+        const csvLines = [headers.join(";")];
+        companies.forEach(function (c) {
+          const row = [
+            c.id,
+            c.district,
+            c.name,
+            c.address,
+            c.phone,
+            c.contact,
+            c.email,
+            c.website,
+            c.status,
+            c.capacity,
+            c.notes,
+            c.tesanMachines,
+            Array.isArray(c.visitReports) ? c.visitReports.length : 0
+          ].map(function (val) {
+            return '"' + String(val || "").replace(/"/g, '""').replace(/\r?\n/g, " ") + '"';
+          });
+          csvLines.push(row.join(";"));
+        });
+
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "TESAN_Catering_CRM_Takip_Listesi.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Excel (CSV) dosyası indirildi");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(companies, null, 2)], { type: "application/json;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "TESAN_Catering_CRM_Yedek.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("JSON yedek dosyası indirildi");
+      });
+
+      document.getElementById("resetDataBtn").addEventListener("click", function () {
+        openConfirm(
+          "Varsayılan Listeye Sıfırla",
+          "Yaptığınız tüm manuel not ve durum değişiklikleri sıfırlanarak 100 firmalık orijinal liste geri yüklenecek. Devam edilsin mi?",
+          function () {
+            companies = INITIAL_COMPANIES.map(normalizeCompany);
+            saveCompanies(companies);
+            renderAll();
+            showToast("Varsayılan 100 firma listesi geri yüklendi");
+          }
+        );
+      });
+
+      // Cloud Sync Modal Handlers
+      function openCloudConfigModal() {
+        updateCloudUiIndicator();
+        cloudConfigModal.classList.remove("hidden");
+        cloudConfigModal.classList.add("flex");
+      }
+
+      function closeCloudConfigModal() {
+        cloudConfigModal.classList.add("hidden");
+        cloudConfigModal.classList.remove("flex");
+      }
+
+      cloudSyncStatusBtn.addEventListener("click", openCloudConfigModal);
+      closeCloudModalBtn.addEventListener("click", closeCloudConfigModal);
+      cloudConfigBackdrop.addEventListener("click", closeCloudConfigModal);
+
+      saveCloudConfigBtn.addEventListener("click", async function () {
+        const syncCode = cloudSyncCodeInput.value.trim();
+        const rawJson = cloudConfigJsonInput.value.trim();
+        if (!syncCode) {
+          showToast("Lütfen ortak bir Ekip Kodu girin");
+          return;
+        }
+        if (!rawJson) {
+          showToast("Lütfen Firebase JSON bilgisini yapıştırın");
+          return;
+        }
+
+        const originalBtnText = saveCloudConfigBtn.textContent;
+        saveCloudConfigBtn.disabled = true;
+        saveCloudConfigBtn.textContent = "Bağlanıyor...";
+
+        try {
+          const parsedCfg = JSON.parse(rawJson);
+          if (!parsedCfg.apiKey || !parsedCfg.projectId) {
+            showToast("Geçersiz Firebase JSON (apiKey ve projectId gerekli)");
+            return;
+          }
+          safeSetLocal(EXT_CFG_KEY, JSON.stringify({ syncCode: syncCode, config: parsedCfg }));
+
+          try {
+            await connectViaRest(parsedCfg, syncCode, "cloud-external");
+            closeCloudConfigModal();
+            showToast("Canlı bulut senkronizasyonu bağlandı!");
+            return;
+          } catch (restErr) {
+            const safeCode = syncCode.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const ok = await connectToFirestore(
+              parsedCfg,
+              ["tesan_catering_teams", safeCode],
+              "cloud-external"
+            );
+            if (ok) {
+              closeCloudConfigModal();
+              showToast("Canlı bulut senkronizasyonu bağlandı!");
+            } else {
+              showToast("Bağlantı reddedildi: Firestore kurallarını kontrol edin");
+            }
+          }
+        } catch (err) {
+          showToast("JSON formatı hatalı: " + (err && err.message ? err.message : "kontrol edin"));
+        } finally {
+          saveCloudConfigBtn.disabled = false;
+          saveCloudConfigBtn.textContent = originalBtnText;
+        }
+      });
+
+      importJsonBackupBtn.addEventListener("click", function () {
+        importJsonFileInput.click();
+      });
+
+      importJsonFileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              companies = parsed.map(normalizeCompany);
+              saveCompanies(companies);
+              renderAll();
+              closeCloudConfigModal();
+              showToast(`${companies.length} firma yedekten yüklendi`);
+            } else {
+              showToast("Yedek dosyasında geçerli firma verisi bulunamadı");
+            }
+          } catch (err) {
+            showToast("JSON dosyası okunamadı");
+          }
+        };
+        reader.readAsText(file);
+        importJsonFileInput.value = "";
+      });
+
+      // Initial render & Cloud Sync Init
+      renderAll();
+      initCloudSync();
+    })();
+  </script>
+</body>
+</html>
