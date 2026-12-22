@@ -199,6 +199,10 @@
         <div class="text-[11px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate">Sıcak Takip</div>
         <div id="statHot" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0</div>
       </div>
+      <div data-quick-status="Satış Gerçekleşti" class="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-emerald-200/90 dark:border-emerald-800 hover:border-emerald-500 transition cursor-pointer">
+        <div class="text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300 truncate">Satış Gerçekleşti</div>
+        <div id="statSold" class="text-xl sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">0</div>
+      </div>
       <div data-quick-status="Olumsuz / Beklemede" class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-rose-400 transition cursor-pointer">
         <div class="text-[11px] sm:text-xs font-medium text-rose-600 dark:text-rose-400 truncate">Olumsuz / Beklemede</div>
         <div id="statNegative" class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</div>
@@ -237,6 +241,7 @@
             <option value="Görüşüldü">Görüşüldü</option>
             <option value="Teklif Verildi">Teklif Verildi</option>
             <option value="Sıcak Takip">Sıcak Takip</option>
+            <option value="Satış Gerçekleşti">Satış Gerçekleşti</option>
             <option value="Olumsuz / Beklemede">Olumsuz / Beklemede</option>
           </select>
 
@@ -438,6 +443,7 @@
                 <option value="Görüşüldü">Görüşüldü</option>
                 <option value="Teklif Verildi">Teklif Verildi</option>
                 <option value="Sıcak Takip">Sıcak Takip</option>
+                <option value="Satış Gerçekleşti">Satış Gerçekleşti</option>
                 <option value="Olumsuz / Beklemede">Olumsuz / Beklemede</option>
               </select>
             </div>
@@ -1322,6 +1328,8 @@
             return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800";
           case "Sıcak Takip":
             return "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
+          case "Satış Gerçekleşti":
+            return "bg-green-600 text-white border-green-700 dark:bg-green-700 dark:text-white dark:border-green-600";
           case "Olumsuz / Beklemede":
             return "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800";
           default:
@@ -1451,6 +1459,14 @@
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Görüşülen Yetkili</label>
                 <input id="vrContactInput" type="text" value="${escapeHtml(company.contact === "Belirtilmemiş" ? "" : company.contact)}" placeholder="Örn: Şeref Aykaç" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
               </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ziyaret Eden / Görüşme Yapan *</label>
+                <select id="vrParticipantInput" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium">
+                  <option value="Tuncer Önder">Tuncer Önder</option>
+                  <option value="Aykut Gülersoylular">Aykut Gülersoylular</option>
+                  <option value="Mustafa Sirkeci">Mustafa Sirkeci</option>
+                </select>
+              </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Talep Edilen Ürün *</label>
                 <input id="vrProductInput" type="text" required placeholder="Örn: T-Tech 856T Çok Amaçlı Sebze Doğrama" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
@@ -1495,7 +1511,7 @@
               id: "vr-" + Date.now(),
               visitDate: document.getElementById("vrDateInput").value.trim(),
               contactPerson: document.getElementById("vrContactInput").value.trim() || company.contact,
-              tesanParticipant: "Tuncer Önder (Satış Müdürü)",
+              tesanParticipant: (document.getElementById("vrParticipantInput") && document.getElementById("vrParticipantInput").value) || "Tuncer Önder",
               requestedProduct: document.getElementById("vrProductInput").value.trim(),
               existingEquipment: document.getElementById("vrEquipmentInput").value.trim(),
               summary: document.getElementById("vrSummaryInput").value.trim(),
@@ -1813,6 +1829,7 @@
         const inProgress = companies.filter(function (c) { return c.status === "Görüşüldü"; }).length;
         const offerCount = companies.filter(function (c) { return c.status === "Teklif Verildi"; }).length;
         const hotFollowCount = companies.filter(function (c) { return c.status === "Sıcak Takip"; }).length;
+        const soldCount = companies.filter(function (c) { return c.status === "Satış Gerçekleşti"; }).length;
         const negative = companies.filter(function (c) { return c.status === "Olumsuz / Beklemede"; }).length;
 
         document.getElementById("statTotal").textContent = total;
@@ -1824,6 +1841,7 @@
         document.getElementById("statInProgress").textContent = inProgress;
         document.getElementById("statOffer").textContent = offerCount;
         document.getElementById("statHot").textContent = hotFollowCount;
+        document.getElementById("statSold").textContent = soldCount;
         document.getElementById("statNegative").textContent = negative;
 
         const statusLabelMap = {
@@ -1836,6 +1854,7 @@
           "Görüşüldü": `Görüşüldü (${inProgress})`,
           "Teklif Verildi": `Teklif Verildi (${offerCount})`,
           "Sıcak Takip": `Sıcak Takip (${hotFollowCount})`,
+          "Satış Gerçekleşti": `Satış Gerçekleşti (${soldCount})`,
           "Olumsuz / Beklemede": `Olumsuz / Beklemede (${negative})`
         };
 
